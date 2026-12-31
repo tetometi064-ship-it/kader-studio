@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patente IT</title>
+<style>
+:root{--bg:#F4F6FB;--sur:#fff;--tx:#101828;--mu:#5B6475;--bd:#DDE3EE;--amber:#F2A900;--amberi:#1B0000;--pri:#1E4FB5;--gold:#E3B341}
+@media(prefers-color-scheme:dark){:root{--bg:#0E1320;--sur:#171F31;--tx:#F2F4F8;--mu:#A3ACBE;--bd:#28344F;--amber:#F2A900;--amberi:#1B0000;--pri:#6090F0;--gold:#E3C766}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--tx);
+ font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:24px}
+.card{width:100%;max-width:360px;background:var(--sur);border:1px solid var(--bd);border-radius:20px;padding:26px 20px;text-align:center}
+.logo{width:64px;height:64px;border-radius:18px;background:#0E1320;display:grid;place-items:center;margin:0 auto 14px}
+.logo svg{width:100%;height:100%;border-radius:18px;display:block}
+h1{margin:0;font-size:19px;line-height:30px}
+p{margin:8px 0 0;font-size:15px;line-height:25px;color:var(--mu)}
+a.btn{display:flex;align-items:center;justify-content:center;height:48px;border-radius:16px;margin-top:12px;
+ font-size:15.5px;font-weight:700;text-decoration:none;color:var(--amberi);background:var(--amber)}
+a.btn.out{background:transparent;border:1px solid var(--bd);color:var(--tx)}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><clipPath id="c"><rect width="512" height="512" rx="115.2"/></clipPath></defs><rect width="512" height="512" rx="115.2" fill="#0E1320"/><g clip-path="url(#c)"><circle cx="853.1" cy="1126.8" r="879.63" fill="#008C45"/><circle cx="853.1" cy="1126.8" r="849.27" fill="#F4F9FF"/><circle cx="853.1" cy="1126.8" r="806.76" fill="#CD212A"/></g><rect x="124" y="95" width="68" height="318" rx="6" fill="#FFFFFF"/><path d="M190 95H283A109 109 0 0 1 283 313H190ZM192 159H283A45 45 0 0 1 283 249H192Z" fill="#FFFFFF" fill-rule="evenodd"/></svg></div>
+  <h1>اللينك ده مش بيفتح صح</h1>
+  <p id="msg">بنوديك على التطبيق على طول.</p>
+  <a class="btn" href="/kader-studio/patente/">افتح Patente IT</a>
+  <a class="btn out" href="/kader-studio/">موقع الاستوديو</a>
+</div>
+<script>
+(function(){
+  var BASE='/kader-studio/';
+  var APPS=['patente','menu-builder','menu','send'];
+  var path=decodeURI(location.pathname||'').replace(/\/+$/,'');
+  var hash=location.hash||'';
+  var search=location.search||'';
+  function go(url){ try{ location.replace(url); }catch(e){ location.href=url; } }
+  for(var i=0;i<APPS.length;i++){
+    var app=APPS[i], root=BASE+app;
+    if(path===root || path.indexOf(root+'/')===0){
+      var rest=path.slice(root.length).replace(/^\/+/,'');
+      var route=hash;
+      if(!route && rest){
+        route='#/' + (/^\d+$/.test(rest) ? 'ch/'+rest : rest);
+      }
+      if(!route){ route='#/'; }
+      go(root+'/'+search+route);
+      return;
+    }
+  }
+  // not an app path: leave the message and the links, no redirect
+  var msg=document.getElementById('msg');
+  if(msg){ msg.textContent='الصفحة اللي طلبتها مش هنا. من الزرار اللي تحت توصل للتطبيق أو للموقع.'; }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2063 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0B0C">
+<title>إرسال واتساب · KADER STUDIO</title>
+<style>
+  :root{
+    --bg:#0B0B0C; --panel:#121214; --ink:#F2ECDF; --dim:#948D7F; --line:#242427;
+    --accent:#C4703C; --ok:#8FAF8A;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",sans-serif;
+    line-height:1.5;font-size:16px}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:560px;margin:0 auto;padding:0 16px}
+
+  header.top{position:sticky;top:0;z-index:10;background:rgba(11,11,12,.97);
+    border-bottom:1px solid var(--line)}
+  .top .wrap{padding-top:14px;padding-bottom:12px}
+  .brandrow{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .brand{font-size:11px;letter-spacing:.24em;direction:ltr}
+  .count{font-size:13px;color:var(--dim)}
+  .count b{color:var(--ink);font-size:17px;font-weight:600}
+  .bar{height:4px;border-radius:99px;background:#1c1c1f;margin-top:10px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s ease}
+
+  main{padding:6px 0 34px}
+  .row{display:flex;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--line)}
+  .row .info{min-width:0;flex:1}
+  .row h2{margin:0;font-size:16.5px;font-weight:600;line-height:1.3;direction:ltr;text-align:right}
+  .row .cat{margin:3px 0 0;font-size:12.5px;color:var(--dim);direction:ltr;text-align:right}
+  .row .num{margin:5px 0 0;font-size:13px;color:#C4BDAF;direction:ltr;text-align:right;letter-spacing:.02em}
+  .row .kind{margin:5px 0 0;font-size:11.5px;color:var(--dim)}
+  .row .kind s{text-decoration:none;color:#C4BDAF}
+  .tag{display:inline-block;font-size:10.5px;letter-spacing:.08em;border:1px solid var(--line);
+    border-radius:99px;padding:2px 7px;color:var(--dim);direction:ltr;margin-inline-start:6px;vertical-align:1px}
+
+  .act{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+  .send,.call{display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    min-height:52px;min-width:108px;padding:0 16px;border-radius:12px;font-size:15px;font-weight:600;
+    border:1px solid var(--ink);background:var(--ink);color:#0B0B0C}
+  .call{border-color:var(--line);background:transparent;color:var(--ink)}
+  .send:active,.call:active{transform:translateY(1px)}
+  .undo{background:none;border:0;color:var(--dim);font-size:11.5px;padding:2px;font-family:inherit}
+
+  .row.done{opacity:.4}
+  .row.done .send{background:transparent;color:var(--ok);border-color:#2b3a2b}
+
+  .note{font-size:11.5px;color:var(--dim);margin:5px 0 0}
+  .row .ig{margin:5px 0 0;font-size:12.5px;direction:ltr;text-align:right}
+  .row .ig a{color:var(--accent);border-bottom:1px solid rgba(196,112,60,.35);padding-bottom:1px}
+  .tag.igfirst{color:var(--accent);border-color:rgba(196,112,60,.45)}
+
+  .sect{display:flex;align-items:center;gap:10px;margin:26px 0 2px}
+  .sect:before{content:"";flex:0 0 22px;height:1px;background:var(--accent)}
+  .sect span{font-size:11px;letter-spacing:.16em;color:var(--accent);white-space:nowrap}
+  .sect:after{content:"";flex:1;height:1px;background:var(--line)}
+  .arabmsg{margin:7px 0 0;font-size:12px;color:#B9B2A4;line-height:1.7;
+    white-space:pre-line;border-inline-start:2px solid var(--line);padding-inline-start:9px}
+
+  footer{border-top:1px solid var(--line);padding:18px 0 44px}
+  .footrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .copy{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;
+    padding:12px 14px;font-size:13px;font-family:inherit}
+  .reset{background:none;border:0;color:var(--dim);font-size:12px;font-family:inherit;padding:12px 2px}
+  .msg{margin:12px 0 0;font-size:11.5px;color:var(--dim);direction:ltr;text-align:left;
+    border-inline-start:2px solid var(--line);padding-inline-start:10px;line-height:1.65}
+  .msglabel{display:block;font-size:10.5px;letter-spacing:.06em;color:#7d7769;margin-bottom:3px;direction:rtl;text-align:right}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brandrow">
+      <span class="brand">KADER STUDIO</span>
+      <span class="count"><b id="left">0</b> باقي من <span id="total">0</span></span>
+    </div>
+    <div class="bar"><i id="fill"></i></div>
+  </div>
+</header>
+
+<main class="wrap" id="list"></main>
+
+<footer>
+  <div class="wrap">
+    <div class="footrow">
+      <button class="copy" data-copy="food">انسخ رسالة المطاعم — المنيو</button>
+      <button class="copy" data-copy="barber">انسخ رسالة الحلاقين — الليستينو</button>
+      <button class="copy" data-copy="arab">انسخ الرسالة العربية — عرض الفيديو</button>
+      <button class="reset" id="reset">ابدأ من الأول</button>
+    </div>
+    <p class="msg" id="msgfood"></p>
+    <p class="msg" id="msgbarber"></p>
+    <p class="msg" id="msgbarber2"></p>
+  </div>
+</footer>
+
+<script>
+var VENUES = [
+{
+"id": "v01",
+"n": "DA RICO PIZZERIA",
+"c": "Pizzeria",
+"a": "V. delle Battaglie, 3b",
+"p": "393271639749",
+"display": "327 163 9749",
+"wa": true,
+"k": "food"
+},
+{
+"id": "v02",
+"n": "PIZZERIA IMPOSTORE PIZZA&KEBAB",
+"c": "Pizzeria",
+"a": "Via Benedetto Marcello, 22",
+"p": "393420704409",
+"display": "342 070 4409",
+"wa": true,
+"k": "food"
+},
+{
+"id": "v03",
+"n": "Primavera In Città",
+"c": "Pizzeria",
+"a": "Via Crocifissa di Rosa, 84",
+"p": "390307996209",
+"display": "030 799 6209",
+"wa": false,
+"k": "food"
+},
+{
+"id": "v04",
+"n": "La Pizza Al Taglio",
+"c": "Pizza al taglio",
+"a": "Via Alessandro Lamarmora",
+"p": "390303541891",
+"display": "030 354 1891",
+"wa": false,
+"k": "food"
+},
+{
+"id": "v05",
+"n": "Pizzeria Punto e Virgola",
+"c": "Pizza al taglio",
+"a": "Via Napoli, 28",
+"p": "390303545026",
+"display": "030 354 5026",
+"wa": false,
+"k": "food"
+},
+{
+"id": "v06",
+"n": "Pizzeria del re",
+"c": "Pizza al taglio",
+"a": "Via Massimo d'Azeglio, 46",
+"p": "393472990880",
+"display": "347 299 0880",
+"wa": true,
+"k": "food"
+},
+{
+"id": "v07",
+"n": "Antica Trattoria Del Ponte",
+"c": "Ristorante",
+"a": "Via Indipendenza, 1",
+"p": "390303760740",
+"display": "030 376 0740",
+"wa": false,
+"k": "food"
+},
+{
+"id": "v08",
+"n": "Da Ilaria ristorante",
+"c": "Ristorante",
+"a": "Siamo in, Via Cipro, 78",
+"p": "393487561355",
+"display": "348 756 1355",
+"wa": true,
+"k": "food"
+},
+{
+"id": "v09",
+"n": "Medea",
+"c": "Ristorante",
+"a": "Contrada delle Cossere, 13",
+"p": "393895360827",
+"display": "389 536 0827",
+"wa": true,
+"k": "food"
+},
+{
+"id": "v10",
+"n": "Osteria Croce Bianca Brescia",
+"c": "Ristorante",
+"a": "Via Fratelli Bandiera, 15/d",
+"p": "390302403024",
+"display": "030 240 3024",
+"wa": false,
+"k": "food"
+},
+{
+"id": "v11",
+"n": "Osteria dei Mercanti Brescia",
+"c": "Ristorante",
+"a": "V. delle Battaglie, 2",
+"p": "390308776764",
+"display": "030 877 6764",
+"wa": false,
+"k": "food"
+},
+{
+"id": "v12",
+"n": "i Dù dela Contrada",
+"c": "Ristorante",
+"a": "Contrada del Carmine, 18b",
+"p": "393929253416",
+"display": "392 925 3416",
+"wa": true,
+"k": "food"
+},
+{
+"id": "v13",
+"n": "Contrasto al Carmine (Osteria del Moretto)",
+"c": "Trattoria",
+"a": "Via Nino Bixio, 19",
+"p": "393515333996",
+"display": "351 533 3996",
+"wa": true,
+"k": "food"
+},
+{
+"id": "v14",
+"n": "L'Osteria Della Zia Gabri",
+"c": "Trattoria",
+"a": "Via Agostino Gallo, 17",
+"p": "390303757089",
+"display": "030 375 7089",
+"wa": false,
+"k": "food"
+},
+{
+"id": "v15",
+"n": "Osteria Urbana",
+"c": "Trattoria",
+"a": "Via Aldo Moro, 18",
+"p": "390302381391",
+"display": "030 238 1391",
+"wa": false,
+"k": "food"
+},
+{
+"id": "v16",
+"n": "Aldo's",
+"c": "Burger",
+"a": "V.Solferino, 55g",
+"p": "390300972067",
+"display": "030 097 2067",
+"wa": false,
+"k": "food"
+},
+{
+"id": "v17",
+"n": "Da Nacio",
+"c": "Burger",
+"a": "Viale della Bornata, 59",
+"p": "393804206077",
+"display": "380 420 6077",
+"wa": true,
+"k": "food"
+},
+{
+"id": "v18",
+"n": "FUMETTO",
+"c": "Burger",
+"a": "Via Privata de Vitalis, 5 A",
+"p": "393665335800",
+"display": "366 533 5800",
+"wa": true,
+"k": "food"
+},
+{
+"id": "v19",
+"n": "Polent-One Burger Bistrot",
+"c": "Burger",
+"a": "Via di Porta Pile, 1",
+"p": "390302400742",
+"display": "030 240 0742",
+"wa": false,
+"k": "food"
+},
+{
+"id": "v20",
+"n": "Sant'Eufemia stube",
+"c": "Burger",
+"a": "Via Indipendenza, 85",
+"p": "39030362770",
+"display": "030 362770",
+"wa": false,
+"k": "food"
+},
+{
+"id": "v21",
+"n": "Gusto Pizza Kebab",
+"c": "Kebab",
+"a": "Via G. Camozzi, 11a",
+"p": "393934155008",
+"display": "393 415 5008",
+"wa": true,
+"k": "food"
+},
+{
+"id": "v22",
+"n": "Gusto turco San Faustino",
+"c": "Kebab",
+"a": "Via S. Faustino, 16",
+"p": "393296834978",
+"display": "329 683 4978",
+"wa": true,
+"k": "food"
+},
+{
+"id": "v23",
+"n": "KEBAP-PIZZERIA",
+"c": "Kebab",
+"a": "Via Pusterla, 2",
+"p": "393934828897",
+"display": "393 482 8897",
+"wa": true,
+"k": "food"
+},
+{
+"id": "v24",
+"n": "Pizzeria saporita e kebab",
+"c": "Kebab",
+"a": "Via Rose di Sotto, 185",
+"p": "393343226052",
+"display": "334 322 6052",
+"wa": true,
+"k": "food"
+},
+{
+"id": "v25",
+"n": "Turkish Dal Casa",
+"c": "Kebab",
+"a": "Via Foro Boario, 48",
+"p": "393474839337",
+"display": "347 483 9337",
+"wa": true,
+"k": "food"
+},
+{
+"id": "v26",
+"n": "Turkish Pascià kebab",
+"c": "Kebab",
+"a": "Via A. Tosoni, 1",
+"p": "393809044224",
+"display": "380 904 4224",
+"wa": true,
+"k": "food"
+},
+{
+"id": "v27",
+"n": "AperiZAK - l’aperitivo più abbondante a Brescia - apericena - aperipranzo",
+"c": "Bar",
+"a": "Via S. Faustino, 62",
+"p": "393755564965",
+"display": "375 556 4965",
+"wa": true,
+"k": "food"
+},
+{
+"id": "v28",
+"n": "Bar Bar",
+"c": "Bar",
+"a": "P.za Paolo VI, 22",
+"p": "390303776751",
+"display": "030 377 6751",
+"wa": false,
+"k": "food"
+},
+{
+"id": "v29",
+"n": "COLONIA BRESCIA",
+"c": "Bar",
+"a": "P.za Paolo VI, 2",
+"p": "393758872841",
+"display": "375 887 2841",
+"wa": true,
+"k": "food"
+},
+{
+"id": "v30",
+"n": "La Spritzoteca",
+"c": "Bar",
+"a": "Via Tosio, 13B/C",
+"p": "390306480368",
+"display": "030 648 0368",
+"wa": false,
+"k": "food"
+},
+{
+"id": "v31",
+"n": "Modì cafè",
+"c": "Bar",
+"a": "Piazza Paolo VI, Galleria Duomo, 12",
+"p": "39030347962",
+"display": "030 347962",
+"wa": false,
+"k": "food"
+},
+{
+"id": "v32",
+"n": "Bedussi",
+"c": "Caffè",
+"a": "Via Crocifissa di Rosa, 113",
+"p": "39030393079",
+"display": "030 393079",
+"wa": false,
+"k": "food"
+},
+{
+"id": "v33",
+"n": "Bríccocafè",
+"c": "Caffè",
+"a": "",
+"p": "390303758467",
+"display": "030 375 8467",
+"wa": false,
+"k": "food"
+},
+{
+"id": "v34",
+"n": "Pasticceria Brescia Due",
+"c": "Caffè",
+"a": "Via Cipro, 158",
+"p": "39030220418",
+"display": "030 220418",
+"wa": false,
+"k": "food"
+},
+{
+"id": "v35",
+"n": "BARBER PRO2",
+"c": "Barbiere",
+"a": "Via Marcantonio Ducco, 19",
+"p": "393485876364",
+"display": "348 587 6364",
+"wa": true,
+"k": "barber"
+},
+{
+"id": "v36",
+"n": "BARBIERE HEMA",
+"c": "Barbiere",
+"a": "Via Spalto S. Marco, 13",
+"p": "393207510034",
+"display": "320 751 0034",
+"wa": true,
+"k": "barber"
+},
+{
+"id": "v37",
+"n": "BLUBONTON",
+"c": "Barbiere",
+"a": "Corso Magenta, 38/B",
+"p": "393395629545",
+"display": "339 562 9545",
+"wa": true,
+"k": "barber"
+},
+{
+"id": "v38",
+"n": "Little Italy Barbershop",
+"c": "Barbiere",
+"a": "Via Fratelli Lechi, 11",
+"p": "390302053262",
+"display": "030 205 3262",
+"wa": false,
+"k": "barber"
+},
+{
+"id": "v39",
+"n": "Many barber shop",
+"c": "Barbiere",
+"a": "Via Corsica, 87",
+"p": "393510352164",
+"display": "351 035 2164",
+"wa": true,
+"k": "barber"
+},
+{
+"id": "v40",
+"n": "THE KING BARBER",
+"c": "Barbiere",
+"a": "Via Malta, 10A",
+"p": "393891392363",
+"display": "389 139 2363",
+"wa": true,
+"k": "barber"
+},
+{
+"id": "a01",
+"n": "Ristorante Pizzeria Janna",
+"c": "Ristorante arabo",
+"a": "Via San Faustino, 34",
+"p": "393664865508",
+"display": "366 486 5508",
+"wa": true,
+"k": "arab"
+},
+{
+"id": "a02",
+"n": "Dukka",
+"c": "Ristorante palestinese",
+"a": "Via Musei, 9/b",
+"p": "390308771900",
+"display": "030 877 1900",
+"wa": false,
+"k": "arab"
+},
+{
+"id": "a03",
+"n": "Falafel & Hummus",
+"c": "Ristorante libanese",
+"a": "Corso Cavour, 27/B",
+"p": "393755565566",
+"display": "375 556 5566",
+"wa": true,
+"k": "arab"
+},
+{
+"id": "a04",
+"n": "Marhaba",
+"c": "Ristorante arabo",
+"a": "P.za della Repubblica, 15",
+"p": "393297687835",
+"display": "329 768 7835",
+"wa": true,
+"k": "arab"
+},
+{
+"id": "a05",
+"n": "La Casa Siriana",
+"c": "Ristorante siriano",
+"a": "Piazzale G. Tredici, 4",
+"p": "393202785598",
+"display": "320 278 5598",
+"wa": true,
+"k": "arab"
+},
+{
+"id": "a06",
+"n": "Hamada & Yussef Koshari",
+"c": "Cucina egiziana",
+"a": "Via San Faustino, 19",
+"p": "393801956650",
+"display": "380 195 6650",
+"wa": true,
+"k": "arab"
+},
+{
+"id": "a07",
+"n": "Mando e Figli",
+"c": "Carni halal",
+"a": "Via San Faustino, 58",
+"p": "393896481870",
+"display": "389 648 1870",
+"wa": true,
+"k": "arab"
+},
+{
+"id": "a08",
+"n": "Macelleria Elrhman",
+"c": "Macelleria halal",
+"a": "Via Milano, 54",
+"p": "393519894248",
+"display": "351 989 4248",
+"wa": true,
+"k": "arab"
+},
+{
+"id": "a09",
+"n": "Macelleria Halal Al Aqssa",
+"c": "Macelleria halal",
+"a": "Via Milano, 14",
+"p": "393896864423",
+"display": "389 686 4423",
+"wa": true,
+"k": "arab"
+},
+{
+"id": "a10",
+"n": "Haji Kasai",
+"c": "Macelleria halal",
+"a": "Via Milano, 78",
+"p": "393891765343",
+"display": "389 176 5343",
+"wa": true,
+"k": "arab"
+},
+{
+"id": "a11",
+"n": "Madni Market",
+"c": "Minimarket halal",
+"a": "Via Milano, 114/E",
+"p": "393295935601",
+"display": "329 593 5601",
+"wa": true,
+"k": "arab"
+},
+{
+"id": "a12",
+"n": "M&M Halal Market",
+"c": "Alimentari halal",
+"a": "Via Lecco, 18",
+"p": "393282323443",
+"display": "328 232 3443",
+"wa": true,
+"k": "arab"
+},
+{
+"id": "a13",
+"n": "Bazaar Marrakech",
+"c": "Alimentari / bazar",
+"a": "Via Vergnano, 12",
+"p": "390303533943",
+"display": "030 353 3943",
+"wa": false,
+"k": "arab"
+},
+{
+"id": "a14",
+"n": "Rachid Barber Shop",
+"c": "Barbiere",
+"a": "Via Solferino, 8f",
+"p": "393247997434",
+"display": "324 799 7434",
+"wa": true,
+"k": "arab"
+},
+{
+"id": "a15",
+"n": "Beirut caffè shisha",
+"c": "Caffè shisha",
+"a": "Contrada del Carmine, 24",
+"p": "390305280040",
+"display": "030 528 0040",
+"wa": false,
+"k": "arab"
+},
+{
+"id": "a16",
+"n": "Kebab blu",
+"c": "Kebab",
+"a": "Rua Sovera, 35",
+"p": "393280568632",
+"display": "328 056 8632",
+"wa": true,
+"k": "arab"
+},
+{
+"id": "a17",
+"n": "Istanbul Kebab",
+"c": "Kebab turco",
+"a": "Via Cremona, 87",
+"p": "393483601258",
+"display": "348 360 1258",
+"wa": true,
+"k": "arab"
+},
+{
+"id": "a18",
+"n": "Leader Turkish Kebab",
+"c": "Kebab turco",
+"a": "Brescia",
+"p": "393279394059",
+"display": "327 939 4059",
+"wa": true,
+"k": "arab"
+},
+{
+"id": "a19",
+"n": "Royal Shisha Club",
+"c": "Shisha bar",
+"a": "Via Vergnano, 25",
+"p": "393203135933",
+"display": "320 313 5933",
+"wa": true,
+"k": "arab"
+},
+{
+"id": "a20",
+"n": "Turkish City Pizza-Kebap",
+"c": "Kebab turco",
+"a": "Via Brescia, 31 — Chiari",
+"p": "393802480504",
+"display": "380 248 0504",
+"wa": true,
+"k": "arab"
+},
+{
+"id": "a21",
+"n": "King Doner Kebab",
+"c": "Kebab",
+"a": "Via S. Angela Merici, 30 — Desenzano",
+"p": "393933359031",
+"display": "393 335 9031",
+"wa": true,
+"k": "arab"
+},
+{
+"id": "a22",
+"n": "Doner Foods Kebab Halal",
+"c": "Kebab halal",
+"a": "Via Roma, 75 — Desenzano",
+"p": "390308362188",
+"display": "030 836 2188",
+"wa": false,
+"k": "arab"
+},
+{
+"id": "a23",
+"n": "Punto Ali Kebab",
+"c": "Kebab",
+"a": "Via Garibaldi, 5 — Rezzato",
+"p": "393382092911",
+"display": "338 209 2911",
+"wa": true,
+"k": "arab"
+},
+{
+"id": "a24",
+"n": "Danial Doner Kebab",
+"c": "Kebab",
+"a": "Via Marconi, 72 — Palazzolo sull'Oglio",
+"p": "393293263483",
+"display": "329 326 3483",
+"wa": true,
+"k": "arab"
+},
+{
+"id": "m01",
+"n": "Rody",
+"c": "Ristorante egiziano",
+"a": "Via Padova 179",
+"p": "393279757749",
+"display": "327 975 7749",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m02",
+"n": "Koshari 101",
+"c": "Ristorante egiziano",
+"a": "Via Panfilo Castaldi 23",
+"p": "393924756960",
+"display": "392 475 6960",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m03",
+"n": "Afandina",
+"c": "Ristorante egiziano",
+"a": "Via Carlo Imbonati 13",
+"p": "393501573555",
+"display": "350 157 3555",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m04",
+"n": "Il Faraone",
+"c": "Ristorante egiziano",
+"a": "Via Masolino da Panicale 13",
+"p": "390233001337",
+"display": "02 3300 1337",
+"wa": false,
+"k": "milan"
+},
+{
+"id": "m05",
+"n": "Mido",
+"c": "Ristorante arabo",
+"a": "Via Pietro Custodi 4",
+"p": "39028375249",
+"display": "02 837 5249",
+"wa": false,
+"k": "milan"
+},
+{
+"id": "m06",
+"n": "Bab Al Yemen",
+"c": "Ristorante yemenita",
+"a": "Piazza IV Novembre 1",
+"p": "393458530580",
+"display": "345 853 0580",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m07",
+"n": "Damaschino",
+"c": "Ristorante siriano",
+"a": "Via Giorgio Chavez 4",
+"p": "393936815777",
+"display": "393 681 5777",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m08",
+"n": "Mezè",
+"c": "Ristorante libanese",
+"a": "Via Sottocorno 19/a",
+"p": "393383470350",
+"display": "338 347 0350",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m09",
+"n": "Fairouz",
+"c": "Ristorante libanese",
+"a": "Via Buonarroti 16",
+"p": "393665212451",
+"display": "366 5212 451",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m10",
+"n": "Ristorante Beirut",
+"c": "Ristorante libanese",
+"a": "Via Tito Livio 1",
+"p": "390284347581",
+"display": "02 8434 7581",
+"wa": false,
+"k": "milan"
+},
+{
+"id": "m11",
+"n": "Accademia Libanese",
+"c": "Ristorante libanese",
+"a": "Via Accademia 53",
+"p": "393755227629",
+"display": "375 522 7629",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m12",
+"n": "Wadi Rum",
+"c": "Ristorante giordano",
+"a": "Viale Tunisia 16",
+"p": "393314413767",
+"display": "331 441 3767",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m13",
+"n": "Wadi Milano",
+"c": "Ristorante e shisha",
+"a": "Via Felice Casati 13",
+"p": "393487971733",
+"display": "348 797 1733",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m14",
+"n": "Riad Yacout",
+"c": "Ristorante marocchino",
+"a": "Via Cadore 25",
+"p": "393664003136",
+"display": "366 400 3136",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m15",
+"n": "Maison Touareg",
+"c": "Ristorante marocchino",
+"a": "Via Varesina 77",
+"p": "393891062526",
+"display": "389 106 2526",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m16",
+"n": "Riad Majorelle Bistrot",
+"c": "Ristorante marocchino",
+"a": "Via San Gregorio 35",
+"p": "390236630228",
+"display": "02 3663 0228",
+"wa": false,
+"k": "milan"
+},
+{
+"id": "m17",
+"n": "La Medina",
+"c": "Pasticceria marocchina e sala da tè",
+"a": "Via Tolentino 1",
+"p": "393887940829",
+"display": "388 794 0829",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m18",
+"n": "Didon de Carthage",
+"c": "Ristorante tunisino",
+"a": "Via Resegone 1",
+"p": "390291672472",
+"display": "02 9167 2472",
+"wa": false,
+"k": "milan"
+},
+{
+"id": "m19",
+"n": "El Jadida",
+"c": "Ristorante arabo e lounge",
+"a": "Via Carlo Bazzi 47",
+"p": "390289546860",
+"display": "02 8954 6860",
+"wa": false,
+"k": "milan"
+},
+{
+"id": "m20",
+"n": "Layali Cafè",
+"c": "Ristorante arabo",
+"a": "Via Achille Maiocchi 30",
+"p": "393274603857",
+"display": "327 460 3857",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m21",
+"n": "Pizzeria Hakim",
+"c": "Pizzeria e kebab",
+"a": "Via Vallazze 74",
+"p": "390270630315",
+"display": "02 7063 0315",
+"wa": false,
+"k": "milan"
+},
+{
+"id": "m22",
+"n": "Pasticceria Mourad",
+"c": "Pasticceria araba",
+"a": "Via Carlo Imbonati 11",
+"p": "390289695615",
+"display": "02 8969 5615",
+"wa": false,
+"k": "milan"
+},
+{
+"id": "m23",
+"n": "AlNabulsi",
+"c": "Pasticceria mediorientale",
+"a": "Via Panfilo Castaldi 40",
+"p": "393277848709",
+"display": "327 784 8709",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m24",
+"n": "Kampe Sweet & Shisha",
+"c": "Pasticceria mediorientale e shisha",
+"a": "Via della Unione 1",
+"p": "393495234978",
+"display": "349 523 4978",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m25",
+"n": "Macelleria Ameer Halal",
+"c": "Macelleria halal",
+"a": "Via Elio Vittorini 14",
+"p": "390278625319",
+"display": "02 7862 5319",
+"wa": false,
+"k": "milan"
+},
+{
+"id": "m26",
+"n": "Macelleria Ibn Il Halal",
+"c": "Macelleria halal",
+"a": "Via Daniele Ricciarelli 15",
+"p": "393313388563",
+"display": "331 338 8563",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m27",
+"n": "Macelleria El-Mulk Lillah",
+"c": "Macelleria halal",
+"a": "Via Padova 63",
+"p": "393464956369",
+"display": "346 495 6369",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m28",
+"n": "Minimarket Macelleria Kamal",
+"c": "Macelleria e minimarket halal",
+"a": "Via Giambellino 79",
+"p": "393283225014",
+"display": "328 322 5014",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m29",
+"n": "Kamel Ahmed",
+"c": "Alimentari",
+"a": "Viale Giovanni da Cermenate 24",
+"p": "39028460930",
+"display": "02 846 0930",
+"wa": false,
+"k": "milan"
+},
+{
+"id": "m30",
+"n": "Macelleria Samir",
+"c": "Macelleria halal",
+"a": "Viale Brenta 6",
+"p": "393494648651",
+"display": "349 464 8651",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m31",
+"n": "Macelleria Ebad Al Rahman",
+"c": "Macelleria e minimarket halal",
+"a": "Via delle Forze Armate 380",
+"p": "393804758017",
+"display": "380 475 8017",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m32",
+"n": "Macelleria Al Mostafa Minimarket",
+"c": "Macelleria e minimarket halal",
+"a": "Via Costantino Baroni 8",
+"p": "393514733911",
+"display": "351 473 3911",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m33",
+"n": "Al Baraka Market",
+"c": "Alimentari halal",
+"a": "Viale Nazario Sauro 14",
+"p": "393896333247",
+"display": "389 633 3247",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m34",
+"n": "Egypt Phone di Mohamed Yasser",
+"c": "Telefonia e riparazioni",
+"a": "Via Padova 168",
+"p": "390226113355",
+"display": "02 2611 3355",
+"wa": false,
+"k": "milan"
+},
+{
+"id": "m35",
+"n": "Egitto Phone 2 di Amin Ashraf",
+"c": "Telefonia e riparazioni",
+"a": "Via dei Piatti 2",
+"p": "390280509456",
+"display": "02 8050 9456",
+"wa": false,
+"k": "milan"
+},
+{
+"id": "m36",
+"n": "Il Cairo Internazionale",
+"c": "Phone center",
+"a": "Via Padova 147",
+"p": "39022619742",
+"display": "02 2619 742",
+"wa": false,
+"k": "milan"
+},
+{
+"id": "m37",
+"n": "Fone Junction",
+"c": "Telefonia e riparazioni",
+"a": "Via Padova 96",
+"p": "393277149146",
+"display": "327 714 9146",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m38",
+"n": "Golden Phone",
+"c": "Telefonia e riparazioni",
+"a": "Corso Buenos Aires 90",
+"p": "393515249537",
+"display": "351 524 9537",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m39",
+"n": "Barbershop Marrakech",
+"c": "Barbiere",
+"a": "Via Vitruvio 44",
+"p": "393204485897",
+"display": "320 448 5897",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m40",
+"n": "Nabil's Marrakech Barbershop",
+"c": "Barbiere",
+"a": "Viale Monza 51",
+"p": "393209762415",
+"display": "320 976 2415",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m41",
+"n": "Dubai Barbershop",
+"c": "Barbiere",
+"a": "Viale Monza 173",
+"p": "393209676976",
+"display": "320 967 6976",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m42",
+"n": "Parrucchiere Abou Karim",
+"c": "Parrucchiere",
+"a": "Via Padova",
+"p": "393204613555",
+"display": "320 461 3555",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m43",
+"n": "Almashrabia",
+"c": "Bar narghilè",
+"a": "Via Tullo Massarani 5",
+"p": "393888986541",
+"display": "388 898 6541",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m44",
+"n": "Royal Mansour Shisha Bar",
+"c": "Shisha bar",
+"a": "Via Paracelso 1",
+"p": "393518889823",
+"display": "351 888 9823",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m45",
+"n": "Noor Shisha Lounge Brera",
+"c": "Shisha lounge",
+"a": "Via San Carpoforo 7",
+"p": "390283427020",
+"display": "02 8342 7020",
+"wa": false,
+"k": "milan"
+},
+{
+"id": "m46",
+"n": "Istanbul Gorla Kebap",
+"c": "Kebab turco",
+"a": "Viale Monza 154",
+"p": "393899985501",
+"display": "389 998 5501",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m47",
+"n": "Istanbul Monte Ararat Kebab Pizza",
+"c": "Kebab turco",
+"a": "Viale Monza 23",
+"p": "393519769072",
+"display": "351 976 9072",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m48",
+"n": "Kebap Point Hela Ayman",
+"c": "Kebab",
+"a": "Via Carlo Imbonati 21",
+"p": "393293472769",
+"display": "329 347 2769",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m49",
+"n": "Da Vinci Pizza Grill Kebap",
+"c": "Pizza e kebab",
+"a": "Via Carlo Imbonati 63",
+"p": "393279447806",
+"display": "327 944 7806",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m50",
+"n": "Turkish Kebap-Pizza",
+"c": "Kebab turco",
+"a": "Via Giuseppe Ripamonti 186",
+"p": "393891761470",
+"display": "389 176 1470",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m51",
+"n": "Kebab Masala",
+"c": "Kebab",
+"a": "Viale Monza 68",
+"p": "390296843025",
+"display": "02 9684 3025",
+"wa": false,
+"k": "milan"
+},
+{
+"id": "m52",
+"n": "PoliBov Istanbul Kebap",
+"c": "Kebab turco",
+"a": "Via Raffaele Lambruschini 29",
+"p": "393898203562",
+"display": "389 820 3562",
+"wa": true,
+"k": "milan"
+},
+{
+"id": "m53",
+"n": "Mevlana 2",
+"c": "Kebab e gastronomia",
+"a": "Piazzale Luigi Emanuele Corvetto 7",
+"p": "3902531135",
+"display": "02 531135",
+"wa": false,
+"k": "milan"
+},
+{
+"id": "mi01",
+"n": "Trippa",
+"c": "trattoria · Porta Romana",
+"a": "Via Giorgio Vasari 1, Milano",
+"p": "393276687908",
+"display": "327 6687908",
+"wa": true,
+"k": "milanit",
+"ig": "trippamilano"
+},
+{
+"id": "mi02",
+"n": "Trattoria Madonnina",
+"c": "trattoria · Navigli / Ticinese",
+"a": "Via Gentilino 6, Milano",
+"p": "390289409089",
+"display": "02 89409089",
+"wa": false,
+"k": "milanit",
+"ig": "trattoria_madonnina",
+"igfirst": true
+},
+{
+"id": "mi03",
+"n": "Stadera",
+"c": "trattoria · Porta Romana / Crocetta",
+"a": "Largo della Crocetta, Milano",
+"p": "393406056240",
+"display": "340 6056240",
+"wa": true,
+"k": "milanit",
+"ig": "stadera_milano"
+},
+{
+"id": "mi04",
+"n": "Osteria della Concorrenza",
+"c": "osteria · Porta Venezia",
+"a": "Via Melzo 12, Milano",
+"p": "390291672012",
+"display": "02 91672012",
+"wa": false,
+"k": "milanit",
+"ig": "osteria_alla_concorrenza",
+"igfirst": true
+},
+{
+"id": "mi05",
+"n": "Ciciarà",
+"c": "osteria · Centro / Brera",
+"a": "Piazza Santo Stefano 8, Milano",
+"p": "390284178681",
+"display": "02 84178681",
+"wa": false,
+"k": "milanit",
+"ig": "ciciara_milano",
+"igfirst": true
+},
+{
+"id": "mi06",
+"n": "Mestè",
+"c": "osteria · Porta Romana",
+"a": "Via Corrado II il Salico 12, Milano",
+"p": "393468061538",
+"display": "346 8061538",
+"wa": true,
+"k": "milanit",
+"ig": "mestemilano"
+},
+{
+"id": "mi07",
+"n": "Osteria Popolare Pugliese",
+"c": "osteria · Isola / Garibaldi",
+"a": "Via Valtellina 2, Milano",
+"p": "393283451827",
+"display": "328 3451827",
+"wa": true,
+"k": "milanit",
+"ig": "banco_popolare_pugliese"
+},
+{
+"id": "mi08",
+"n": "CreDa – Gastronomia Popolare",
+"c": "osteria / gastronomia · Porta Romana",
+"a": "Via Orti 12, Milano",
+"p": "393278995646",
+"display": "327 8995646",
+"wa": true,
+"k": "milanit",
+"ig": "credamilano"
+},
+{
+"id": "mi09",
+"n": "Onda Osteria",
+"c": "osteria · Tortona / Porta Genova",
+"a": "Via Savona 45, Milano",
+"p": "393446026017",
+"display": "344 6026017",
+"wa": true,
+"k": "milanit",
+"ig": "ondaosteria"
+},
+{
+"id": "mi10",
+"n": "Égalité",
+"c": "bistrot · Porta Venezia",
+"a": "Via Melzo 22, Milano",
+"p": "390291763465",
+"display": "02 91763465",
+"wa": false,
+"k": "milanit",
+"ig": "egalite_milano",
+"igfirst": true
+},
+{
+"id": "mi11",
+"n": "Botoi",
+"c": "osteria · Città Studi / Casoretto",
+"a": "Piazzale Lavater 2, Milano",
+"p": "393392128250",
+"display": "339 2128250",
+"wa": true,
+"k": "milanit",
+"ig": "botoimilano"
+},
+{
+"id": "mi12",
+"n": "Ghe Pensi Mi",
+"c": "trattoria / bar · NoLo",
+"a": "Piazza Morbegno 2, Milano",
+"p": "390283487798",
+"display": "02 83487798",
+"wa": false,
+"k": "milanit",
+"ig": "ghepensi_mi",
+"igfirst": true
+},
+{
+"id": "mi13",
+"n": "Osteria Memà",
+"c": "osteria · NoLo",
+"a": "Via Pietro Crespi 14, Milano",
+"p": "390282784682",
+"display": "02 82784682",
+"wa": false,
+"k": "milanit",
+"ig": "memamilano",
+"igfirst": true
+},
+{
+"id": "mi14",
+"n": "Osteria della Stazione",
+"c": "osteria · NoLo / Greco",
+"a": "Via Popoli Uniti 26, Milano",
+"p": "390228381700",
+"display": "02 28381700",
+"wa": false,
+"k": "milanit",
+"ig": "osteriadellastazioneoriginale",
+"igfirst": true
+},
+{
+"id": "mi15",
+"n": "La Bettola di Piero",
+"c": "trattoria · Porta Romana",
+"a": "Via Orti 17, Milano",
+"p": "390255184947",
+"display": "02 55184947",
+"wa": false,
+"k": "milanit",
+"ig": "bettoladipiero",
+"igfirst": true
+},
+{
+"id": "mi16",
+"n": "Osteria del Treno",
+"c": "osteria · Centrale",
+"a": "Via San Gregorio 46, Milano",
+"p": "39026700479",
+"display": "02 6700479",
+"wa": false,
+"k": "milanit",
+"ig": "osteriadeltreno",
+"igfirst": true
+},
+{
+"id": "mi17",
+"n": "Pasta e Fagioli",
+"c": "trattoria · NoLo",
+"a": "Via Giulio e Corrado Venini 54, Milano",
+"p": "390226148014",
+"display": "02 26148014",
+"wa": false,
+"k": "milanit"
+},
+{
+"id": "mi18",
+"n": "Mezzè",
+"c": "osteria · NoLo",
+"a": "Via Luigi Varanini 9, Milano",
+"p": "390223175401",
+"display": "02 23175401",
+"wa": false,
+"k": "milanit"
+},
+{
+"id": "mi19",
+"n": "Osteria Lagrandissima",
+"c": "osteria · Città Studi / Lambrate",
+"a": "Via Ponte Nuovo 25, Milano",
+"p": "393425593532",
+"display": "342 5593532",
+"wa": true,
+"k": "milanit",
+"ig": "osterialagrandissima"
+},
+{
+"id": "mi20",
+"n": "Remulass",
+"c": "osteria · Porta Venezia",
+"a": "Via Nino Bixio 21, Milano",
+"p": "390252517356",
+"display": "02 52517356",
+"wa": false,
+"k": "milanit",
+"ig": "remulass_milano",
+"igfirst": true
+},
+{
+"id": "mi21",
+"n": "Modus",
+"c": "pizzeria · Porta Romana",
+"a": "Via Andrea Maffei 12, Milano",
+"p": "390282860006",
+"display": "02 82860006",
+"wa": false,
+"k": "milanit",
+"ig": "modus_milano",
+"igfirst": true
+},
+{
+"id": "mi22",
+"n": "Crosta",
+"c": "pizzeria · Porta Venezia",
+"a": "Via Felice Bellotti 13, Milano",
+"p": "390238248570",
+"display": "02 38248570",
+"wa": false,
+"k": "milanit",
+"ig": "crosta_milano",
+"igfirst": true
+},
+{
+"id": "mi23",
+"n": "Marghe",
+"c": "pizzeria · Porta Romana",
+"a": "Via Cadore 26, Milano",
+"p": "390254118711",
+"display": "02 54118711",
+"wa": false,
+"k": "milanit",
+"ig": "marghe_pizza",
+"igfirst": true
+},
+{
+"id": "mi24",
+"n": "Denis – Pizza di Montagna",
+"c": "pizzeria · Porta Venezia / Brera",
+"a": "Via Statuto 16, Milano",
+"p": "393757988835",
+"display": "375 7988835",
+"wa": true,
+"k": "milanit",
+"ig": "denispizzadimontagna"
+},
+{
+"id": "mi25",
+"n": "Giolina",
+"c": "pizzeria · Porta Venezia",
+"a": "Via Felice Bellotti 6, Milano",
+"p": "390276006379",
+"display": "02 76006379",
+"wa": false,
+"k": "milanit",
+"ig": "giolina_milano",
+"igfirst": true
+},
+{
+"id": "mi26",
+"n": "Varrone Pizza",
+"c": "pizzeria · Navigli",
+"a": "Via Federico Faruffini 15, Milano",
+"p": "390236601850",
+"display": "02 36601850",
+"wa": false,
+"k": "milanit",
+"ig": "varrone_pizza",
+"igfirst": true
+},
+{
+"id": "mi27",
+"n": "Corner 58",
+"c": "pizzeria · Città Studi",
+"a": "Viale Argonne 11, Milano",
+"p": "390249420188",
+"display": "02 49420188",
+"wa": false,
+"k": "milanit",
+"ig": "corner58_byrobertoconti",
+"igfirst": true
+},
+{
+"id": "mi28",
+"n": "Casa Biga",
+"c": "pizzeria · Moscova / Brera",
+"a": "Via Alessandro Volta 20, Milano",
+"p": "390252801936",
+"display": "02 52801936",
+"wa": false,
+"k": "milanit",
+"ig": "biga_milano",
+"igfirst": true
+},
+{
+"id": "mi29",
+"n": "Glory Pop",
+"c": "pizzeria · Washington",
+"a": "Via Correggio 14, Milano",
+"p": "390247707717",
+"display": "02 47707717",
+"wa": false,
+"k": "milanit",
+"ig": "glorypop_pizzeria",
+"igfirst": true
+},
+{
+"id": "mi30",
+"n": "Sasà Martucci",
+"c": "pizzeria · Navigli",
+"a": "Via Romolo Gessi 12, Milano",
+"p": "390235997778",
+"display": "02 35997778",
+"wa": false,
+"k": "milanit",
+"ig": "sasamartucci.milano",
+"igfirst": true
+},
+{
+"id": "mi31",
+"n": "Futura Pizzeria",
+"c": "pizzeria · Isola",
+"a": "Via Pietro Borsieri 28, Milano",
+"p": "393474359911",
+"display": "347 4359911",
+"wa": true,
+"k": "milanit",
+"ig": "futurapizzeria"
+},
+{
+"id": "mi32",
+"n": "Le Specialità",
+"c": "pizzeria · Porta Romana",
+"a": "Via Pietro Calvi 29, Milano",
+"p": "39027388235",
+"display": "02 7388235",
+"wa": false,
+"k": "milanit",
+"ig": "lespecialita",
+"igfirst": true
+},
+{
+"id": "mi33",
+"n": "Signor Lievito",
+"c": "pizzeria · Porta Romana",
+"a": "Via Maestri Campionesi 26, Milano",
+"p": "390291678209",
+"display": "02 91678209",
+"wa": false,
+"k": "milanit",
+"ig": "signor_lievito",
+"igfirst": true
+},
+{
+"id": "mi34",
+"n": "Autem",
+"c": "pizzeria · Porta Romana",
+"a": "Via Serviliano Lattuada 2, Milano",
+"p": "393512780368",
+"display": "351 2780368",
+"wa": true,
+"k": "milanit",
+"ig": "autem_milano"
+},
+{
+"id": "mi35",
+"n": "Guzzo",
+"c": "burger · Porta Venezia / Centrale",
+"a": "Via Ruggero Boscovich 22, Milano",
+"p": "39026693324",
+"display": "02 6693324",
+"wa": false,
+"k": "milanit",
+"ig": "guzzoburger",
+"igfirst": true
+},
+{
+"id": "mi36",
+"n": "Fonzo's NYC",
+"c": "burger · Brera",
+"a": "Via Anfiteatro 2, Milano",
+"p": "393762279593",
+"display": "376 2279593",
+"wa": true,
+"k": "milanit",
+"ig": "fonzos.nyc"
+},
+{
+"id": "mi37",
+"n": "Golocious – Sbam Burger",
+"c": "burger · Ticinese",
+"a": "Corso di Porta Ticinese 76, Milano",
+"p": "393450626311",
+"display": "345 0626311",
+"wa": true,
+"k": "milanit",
+"ig": "golocious"
+},
+{
+"id": "mi38",
+"n": "FAME Milano",
+"c": "panini / burger · Lambrate",
+"a": "Via Giuseppe Giacosa 35, Milano",
+"p": "393891311400",
+"display": "389 1311400",
+"wa": true,
+"k": "milanit",
+"ig": "fame.milano"
+},
+{
+"id": "mi39",
+"n": "Pavé",
+"c": "pasticceria / caffe · Porta Venezia",
+"a": "Via Felice Casati 27, Milano",
+"p": "390237905491",
+"display": "02 37905491",
+"wa": false,
+"k": "milanit",
+"ig": "pavemilano",
+"igfirst": true
+},
+{
+"id": "mi40",
+"n": "Panificio Davide Longoni",
+"c": "panificio · Porta Romana",
+"a": "Via Gerolamo Tiraboschi 19, Milano",
+"p": "393755850656",
+"display": "375 5850656",
+"wa": true,
+"k": "milanit",
+"ig": "panificiodavidelongoni"
+},
+{
+"id": "mi41",
+"n": "Tondo Forno Radicale",
+"c": "forno · Isola",
+"a": "Via Cola Montano 12, Milano",
+"p": "393755720951",
+"display": "375 5720951",
+"wa": true,
+"k": "milanit",
+"ig": "tondo_forno"
+},
+{
+"id": "mi42",
+"n": "Onest",
+"c": "panificio / caffe · Lambrate",
+"a": "Via Gerolamo Turroni 2, Milano",
+"p": "393518578998",
+"display": "351 8578998",
+"wa": true,
+"k": "milanit",
+"ig": "onest_milano"
+},
+{
+"id": "mi43",
+"n": "Orsonero Caffè",
+"c": "caffe specialty · Porta Venezia / Lima",
+"a": "Via Giuseppe Broggi 15, Milano",
+"p": "393665477441",
+"display": "366 5477441",
+"wa": true,
+"k": "milanit",
+"ig": "orsonerocoffee"
+},
+{
+"id": "mi44",
+"n": "Pasticceria Gattullo",
+"c": "pasticceria · Porta Romana / Porta Lodovica",
+"a": "Piazzale di Porta Lodovica 2, Milano",
+"p": "390258310497",
+"display": "02 58310497",
+"wa": false,
+"k": "milanit",
+"ig": "pasticceriagattullo",
+"igfirst": true
+},
+{
+"id": "mi45",
+"n": "Gelsomina",
+"c": "pasticceria · Centrale / Repubblica",
+"a": "Via Carlo Tenca 5, Milano",
+"p": "390266713696",
+"display": "02 66713696",
+"wa": false,
+"k": "milanit",
+"ig": "gelsomina_pasticceria",
+"igfirst": true
+},
+{
+"id": "mi46",
+"n": "Fòla",
+"c": "pasticceria · NoLo",
+"a": "Via Luigi Varanini 12, Milano",
+"p": "390249713413",
+"display": "02 49713413",
+"wa": false,
+"k": "milanit",
+"ig": "fola.milano",
+"igfirst": true
+},
+{
+"id": "mi47",
+"n": "Dolzeto",
+"c": "pasticceria · Porta Vittoria",
+"a": "Via Francesco Arese 19, Milano",
+"p": "390249441461",
+"display": "02 49441461",
+"wa": false,
+"k": "milanit",
+"ig": "dolzeto_milano",
+"igfirst": true
+},
+{
+"id": "mi48",
+"n": "Pan Milano",
+"c": "panificio · Porta Venezia / Città Studi",
+"a": "Via Leopoldo Cicognara 19, Milano",
+"p": "393408551831",
+"display": "340 8551831",
+"wa": true,
+"k": "milanit",
+"ig": "panmilano"
+},
+{
+"id": "mi49",
+"n": "Tone – Bread Lab",
+"c": "panificio · Città Studi",
+"a": "Via Donatello 22, Milano",
+"p": "393518731109",
+"display": "351 8731109",
+"wa": true,
+"k": "milanit",
+"ig": "tone.milano"
+},
+{
+"id": "mi50",
+"n": "Bar Paradiso",
+"c": "bar / caffe · Porta Romana",
+"a": "Via Gerolamo Tiraboschi 4, Milano",
+"p": "393404240924",
+"display": "340 4240924",
+"wa": true,
+"k": "milanit",
+"ig": "barparadisomilano"
+},
+{
+"id": "mi51",
+"n": "Loste Caffè",
+"c": "caffe specialty · Porta Romana / Risorgimento",
+"a": "Via Francesco Guicciardini 3, Milano",
+"p": "390245375475",
+"display": "02 45375475",
+"wa": false,
+"k": "milanit",
+"ig": "lostecafemilano",
+"igfirst": true
+},
+{
+"id": "mi52",
+"n": "CLANDESTINO non esiste",
+"c": "forno / caffe · Lambrate",
+"a": "Via Conte Rosso 18, Milano",
+"p": "390245471097",
+"display": "02 45471097",
+"wa": false,
+"k": "milanit",
+"ig": "clandestinononesiste",
+"igfirst": true
+},
+{
+"id": "mi53",
+"n": "Gesto",
+"c": "caffe · Porta Venezia",
+"a": "Via Giuseppe Sirtori 15, Milano",
+"p": "3902201006",
+"display": "02 201006",
+"wa": false,
+"k": "milanit",
+"ig": "gesto.milano",
+"igfirst": true
+},
+{
+"id": "mi54",
+"n": "Acquacheta",
+"c": "trattoria · Bicocca / Gorla",
+"a": "Via Erodoto 2, Milano",
+"p": "390225713980",
+"display": "02 25713980",
+"wa": false,
+"k": "milanit"
+},
+{
+"id": "mi55",
+"n": "Al Matarel",
+"c": "trattoria · Brera / Garibaldi",
+"a": "Corso Garibaldi 75, Milano",
+"p": "3902654204",
+"display": "02 654204",
+"wa": false,
+"k": "milanit",
+"ig": "almatarel_milano",
+"igfirst": true
+},
+{
+"id": "mi56",
+"n": "El Brellin",
+"c": "ristorante · Navigli",
+"a": "Alzaia Naviglio Grande 14, Milano",
+"p": "390258101351",
+"display": "02 58101351",
+"wa": false,
+"k": "milanit"
+},
+{
+"id": "mi57",
+"n": "La Libera",
+"c": "ristorante · Brera",
+"a": "Via Palermo 21, Milano",
+"p": "39028053603",
+"display": "02 8053603",
+"wa": false,
+"k": "milanit"
+},
+{
+"id": "mi58",
+"n": "Premiata Trattoria Arlati dal 1936",
+"c": "trattoria · Bicocca",
+"a": "Via Alberto Nota 47, Milano",
+"p": "39026433327",
+"display": "02 6433327",
+"wa": false,
+"k": "milanit"
+}
+];
+var MSG = { food: "Buongiorno, sono Ahmed, realizzo menù digitali per ristoranti. Questo è un esempio di menù con QR code: si apre dal telefono, senza installare niente — https://tetometi064-ship-it.github.io/kader-studio/menu/ Se le interessa, glielo preparo con i suoi piatti e i suoi prezzi a 129 euro, consegna in giornata, QR pronto da stampare. Se no, nessun problema. Buona giornata.", barber: "Buongiorno, sono Ahmed, realizzo listini prezzi digitali per barber shop e saloni. Questo è un esempio di come funziona, con un QR code: si apre dal telefono, senza installare niente — https://tetometi064-ship-it.github.io/kader-studio/menu/ Se le interessa, le preparo il suo listino con i servizi e i prezzi a 129 euro, consegna in giornata, QR pronto da stampare. Se no, nessun problema. Buona giornata." , arab: "السلام عليكم، أنا أحمد، مصري ومقيم في إيطاليا. بعمل إعلانات فيديو ومنيو رقمي للمطاعم والمحلات.\nده شغلي: https://tetometi064-ship-it.github.io/kader-studio/\n٣ ريلز + ٣ بوسترات من صور محلكم، بـ٧٩ يورو، تسليم ٤٨ ساعة.\nلو عايز تشوف عيّنة على شغلكم الأول، ابعتلي ٦ صور وأنا أعملهالك." };
+var SECT = { arab: "محلات عربية في بريشيا", milan: "محلات عربية في ميلانو", milanit: "Ristoranti a Milano" };
+var ARAB = { arab: 1, milan: 1 };
+var MSGKEY = { arab: "arab", milan: "arab", milanit: "food" };
+var KEY = "kader-send-done";
+
+function load(){
+  try { var v = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(v) ? v : []; }
+  catch(e){ return []; }
+}
+function save(v){ try { localStorage.setItem(KEY, JSON.stringify(v)); } catch(e){} }
+
+var done = load();
+var list = document.getElementById("list");
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+function waLink(v){
+  var digits = String(v.p||"").replace(/[^\d]/g,"");
+  return "https://wa.me/" + digits + "?text=" + encodeURIComponent(MSG[MSGKEY[v.k] || v.k] || MSG.food);
+}
+function telLink(v){ return "tel:+" + String(v.p||"").replace(/[^\d]/g,""); }
+
+function render(){
+  var lastK = null;
+  var html = VENUES.map(function(v){
+    var isDone = done.indexOf(v.id) !== -1;
+    var sect = "";
+    if (v.k !== lastK) {
+      if (SECT[v.k]) {
+        sect = '<div class="sect"><span>' + SECT[v.k] + '</span></div>';
+      }
+      lastK = v.k;
+    }
+    var action = v.wa
+      ? '<a class="send" href="' + esc(waLink(v)) + '" target="_blank" rel="noopener" data-id="' + esc(v.id) + '">واتساب</a>'
+      : '<a class="call" href="' + esc(telLink(v)) + '" data-id="' + esc(v.id) + '">اتصل</a>';
+    var undo = isDone ? '<button class="undo" data-undo="' + esc(v.id) + '">تراجع</button>' : '';
+    var tag = v.wa ? "" : '<span class="tag">fisso</span>';
+    if (v.igfirst) tag += '<span class="tag igfirst">إنستجرام أولاً</span>';
+    var ig = v.ig ? '<p class="ig"><a href="https://www.instagram.com/' + esc(v.ig) + '/" target="_blank" rel="noopener">@' + esc(v.ig) + '</a></p>' : '';
+    var note = v.wa ? "" : '<p class="note">رقم أرضي، مفيش واتساب عليه.</p>';
+    var kind = v.k === "barber"
+      ? 'الرسالة: <s>ليستينو بريزي — قائمة أسعار</s>'
+      : (ARAB[v.k] ? "" : 'الرسالة: <s>منيو رقمي</s>');
+    var arabtext = ARAB[v.k] ? '<p class="arabmsg">' + esc(MSG[MSGKEY[v.k]]) + '</p>' : '';
+    var catline = (v.c || "") + (v.c && v.a ? " · " : "") + (v.a || "");
+    return sect + '<article class="row' + (isDone ? " done" : "") + '" data-row="' + esc(v.id) + '">' +
+      '<div class="info">' +
+        '<h2>' + esc(v.n) + '</h2>' +
+        '<p class="cat">' + esc(catline) + '</p>' +
+        '<p class="num">' + esc(v.display || v.p || "") + tag + '</p>' +
+        ig + '<p class="kind">' + kind + '</p>' + arabtext + note +
+      '</div>' +
+      '<div class="act">' + action + undo + '</div>' +
+    '</article>';
+  }).join("");
+  list.innerHTML = html;
+  document.getElementById("msgfood").innerHTML = '<span class="msglabel">رسالة المطاعم — منيو رقمي ١٢٩ يورو</span>' + esc(MSG.food);
+  document.getElementById("msgbarber").innerHTML = '<span class="msglabel">رسالة الحلاقين — ليستينو ١٢٩ يورو</span>' + esc(MSG.barber);
+  document.getElementById("msgbarber2").innerHTML = '<span class="msglabel">الرسالة العربية — عرض الفيديو ٧٩ يورو</span>' + esc(MSG.arab).replace(/\n/g, '<br>');
+  updateCount();
+}
+
+function updateCount(){
+  var total = VENUES.length;
+  var known = {};
+  VENUES.forEach(function(v){ known[v.id] = 1; });
+  var left = total - done.filter(function(id){ return known[id]; }).length;
+  document.getElementById("left").textContent = left;
+  document.getElementById("total").textContent = total;
+  document.getElementById("fill").style.width = (total ? ((total-left)/total*100) : 0) + "%";
+}
+
+list.addEventListener("click", function(e){
+  var a = e.target.closest("a[data-id]");
+  if(a){
+    var id = a.getAttribute("data-id");
+    if(done.indexOf(id) === -1){ done.push(id); save(done); }
+    var row = list.querySelector('[data-row="' + id + '"]');
+    if(row) row.classList.add("done");
+    updateCount();
+    return;
+  }
+  var u = e.target.closest("[data-undo]");
+  if(u){
+    var uid = u.getAttribute("data-undo");
+    done = done.filter(function(x){ return x !== uid; });
+    save(done);
+    var r = list.querySelector('[data-row="' + uid + '"]');
+    if(r) r.classList.remove("done");
+    updateCount();
+  }
+});
+
+document.getElementById("reset").addEventListener("click", function(){
+  done = []; save(done);
+  [].forEach.call(list.querySelectorAll(".row.done"), function(r){ r.classList.remove("done"); });
+  updateCount();
+});
+
+[].forEach.call(document.querySelectorAll("button.copy"), function(btn){
+  btn.addEventListener("click", function(){
+    var text = MSG[btn.getAttribute("data-copy")] || MSG.food;
+    var label = btn.textContent;
+    function ok(){ btn.textContent = "اتنسخت"; setTimeout(function(){ btn.textContent = label; }, 1500); }
+    function fallback(){
+      var t = document.createElement("textarea");
+      t.value = text; document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); ok(); } catch(e){}
+      t.remove();
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(ok, fallback);
+    } else { fallback(); }
+  });
+});
+
+render();
+</script>
+</body>
+</html>

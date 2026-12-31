@@ -1,0 +1,21 @@
+{
+  "name": "Kader Studio — Menù digitale",
+  "short_name": "Menù",
+  "description": "Crea il menù del tuo ristorante, in più lingue, e ottieni il QR da mettere sul tavolo.",
+  "lang": "it",
+  "dir": "ltr",
+  "start_url": "./?fonte=pwa",
+  "scope": "./",
+  "id": "/kader-studio/menu-builder/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#fdfcfa",
+  "theme_color": "#fdfcfa",
+  "categories": ["business", "productivity", "food"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
