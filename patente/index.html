@@ -1418,7 +1418,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v115';
+const APP_VER='pb-v116';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:77};
 window.APP_VER=APP_VER;
@@ -3276,7 +3276,7 @@ R.settings=()=>{
   <div class="sec"><h2>عن التطبيق</h2><a href="#/about">التفاصيل ›</a></div>
   <div class="rows">
     <div class="rw"><span class="tx"><b>الرخصة المتاحة</b><small>Patente B</small></span></div>
-    <div class="rw"><span class="tx"><b>آخر تحديث للبنك</b><small>${DATA.meta.bank}</small></span></div>
+    <div class="rw"><span class="tx"><b>آخر تحديث للبنك</b><small>محدّث سبتمبر 2026</small></span></div>
     <div class="rw"><span class="tx"><b>المصدر</b><small>وزارة البنية التحتية والنقل — بوابة السائق</small></span></div>
     <div class="rw"><span class="tx"><b>الإصدار</b><small>${APP_VER} · ${(navigator.serviceWorker&&navigator.serviceWorker.controller)?'التطبيق محدّث':'من غير كاش'}</small></span></div>
   </div>
@@ -3326,8 +3326,8 @@ R.about=()=>{
     <div class="sub">شرح وأسئلة بالمصري لامتحان الرخصة الإيطالية B</div>
   </div>
   <div class="rows" style="margin-top:12px">
-    <div class="rw"><span class="tx"><b>الإصدار</b><small>${APP_VER} · بنك ${DATA.meta.bank}</small></span></div>
-    <div class="rw"><span class="tx"><b>بنك الأسئلة</b><small>${DATA.meta.bank}</small></span></div>
+    <div class="rw"><span class="tx"><b>الإصدار</b><small>${APP_VER} · بنك محدّث سبتمبر 2026</small></span></div>
+    <div class="rw"><span class="tx"><b>بنك الأسئلة</b><small>محدّث سبتمبر 2026</small></span></div>
     <div class="rw"><span class="tx"><b>عدد العبارات</b><small>${Q.length} عبارة · ${CH.length} فصل</small></span></div>
   </div>
   <div class="card" style="margin-top:12px"><b style="font-size:15px">الأسئلة جاية منين؟</b>
