@@ -1418,7 +1418,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v114';
+const APP_VER='pb-v115';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:77};
 window.APP_VER=APP_VER;
@@ -1982,8 +1982,7 @@ R.home=()=>{
     <span>${paid?'النسخة الكاملة مفعّلة على الجهاز ده':`الفصل الأول مجاني · الباقي ${PRICE} يورو مرة واحدة`}</span>
     ${paid?'':ic('next')}</a>
 
-  <div class="foot">Patente IT · ${APP_VER} · رخصة القيادة الإيطالية B<br>
-    بنك الأسئلة ${DATA.meta.bank} · ${DATA.meta.listato} عبارة رسمية · وزارة النقل الإيطالية</div>`;
+  <div class="foot">Patente IT · ${APP_VER} · رخصة القيادة الإيطالية B</div>`;
   $('#stick').innerHTML='';
 };
 
@@ -3608,7 +3607,7 @@ window.paySheet=()=>{
   const ck='<span class="ps-ck"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>';
   const lines=[
     PROD.chapters+' فصل مشروحين بالمصري، باب باب بشرحه وأمثلته',
-    PROD.statements.toLocaleString('en-US')+' عبارة رسمية بترجمة عربية، على قائمة الوزارة '+((DATA.meta&&DATA.meta.bank)?'<span dir="ltr" style="white-space:nowrap">'+DATA.meta.bank+'</span>':''),
+    PROD.statements.toLocaleString('en-US')+' عبارة رسمية بترجمة عربية، على قائمة الوزارة، محدّث سبتمبر 2026',
     'قاموس '+PROD.dict.toLocaleString('en-US')+' كلمة إيطالي بمصري، و'+PROD.traps+' كلمة فخ',
     PROD.cards+' بطاقة إشارات، إشارة ورا إشارة',
     'محاكاة امتحان: 30 عبارة في 20 دقيقة، 3 أخطاء كحد أقصى',
