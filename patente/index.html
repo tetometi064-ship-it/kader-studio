@@ -1418,7 +1418,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v117';
+const APP_VER='pb-v118';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:77};
 window.APP_VER=APP_VER;
@@ -2707,7 +2707,7 @@ function prEnd(){
   } else if(!isPaid()&&PR.opt.back&&PR.opt.back.ch===1){
     next=`<div class="card" style="text-align:right;border:1px solid var(--amber)">
       <div style="display:flex;align-items:center;gap:10px">${ic('trophy')}<b style="font-size:16px">خلصت الفصل الأول — ده كان المجاني</b></div>
-      <div class="sub" style="font-size:15.5px;line-height:26px;margin-top:8px">فاضل 24 فصل و${Q.length-(CH[0].count||0)} عبارة. الفصل 2 «${esc((CHM[2]||{}).ar||'')}» مستنيك بالدرس والصور والتمرين.</div>
+      <div class="sub" style="font-size:15.5px;line-height:26px;margin-top:8px">فاضل ${PROD.chapters-1} فصل و${(PROD.statements-(CH[0].count||0)).toLocaleString('en-US')} عبارة. الفصل 2 «${esc((CHM[2]||{}).ar||'')}» مستنيك بالدرس والصور والتمرين.</div>
       <a class="btn amb" style="margin-top:12px" href="#/full">${PRICE?'افتح الـ24 فصل بـ'+PRICE+' يورو':'افتح الـ24 فصل'}</a>
       <a class="btn ghost" style="margin-top:8px" href="#/ch/1">راجع الفصل الأول تاني</a>
     </div>`;
@@ -3018,12 +3018,12 @@ R.gloss=(n)=>{
   const all=ch===-1, total=all?DICT.length:chapterWords(ch);
   const kind=window._glk||'all';
   const head=kind==='trap'?'كلمات الفخ':(all?'كل الكلمات':(ch===0?'كلمات عامة':('كلمات الباب '+ch)));
-  const line=kind==='trap'?TRD.length+' كلمة بتقلب جواب العبارة لو اتلغبطت — كام عبارة فيها وكام واحدة جوابها خاطئ.'
+  const line=kind==='trap'?PROD.traps+' كلمة بتقلب جواب العبارة لو اتلغبطت — كام عبارة فيها وكام واحدة جوابها خاطئ.'
     :(all?PROD.dict.toLocaleString('en')+' كلمة إيطالية بمعناها بالمصري، موزّعة على '+PROD.chapters+' باب.'
-      :(ch===0?'كلمات مش مستخدمة في الـ'+Q.length+' عبارة الرسمية — في القاموس بس.'
+      :(ch===0?'كلمات مش مستخدمة في الـ'+PROD.statements.toLocaleString('en-US')+' عبارة الرسمية — في القاموس بس.'
               :esc((CHM[ch]||{}).ar||'')+' · '+total+' كلمة.'));
   TITLE='القاموس';
-  bar('قاموس الكلمات',kind==='trap'?(TRD.length+' كلمة فخ'):(all?(DICT.length.toLocaleString('en')+' كلمة'):('الباب '+ch+' · '+total+' كلمة')));
+  bar('قاموس الكلمات',kind==='trap'?(PROD.traps+' كلمة فخ'):(all?(PROD.dict.toLocaleString('en')+' كلمة'):('الباب '+ch+' · '+total+' كلمة')));
   $('#app').innerHTML=`
   <div class="card" style="padding:16px"><b style="font-size:17px">${head}</b>
     <div class="sub" style="margin-top:4px">${line} الرقم تحت كل كلمة هو كام مرة جت في بنك الوزارة.</div></div>
@@ -3044,7 +3044,7 @@ R.gloss=(n)=>{
   </div>
   <div class="rows" style="margin-top:10px"><div class="wlist" id="gl"></div></div>
   ${paid?'':`<div class="card" style="margin-top:14px;border:1px solid var(--amber)">
-    <div style="display:flex;align-items:center;gap:10px">${ic('trophy')}<b style="font-size:16px">${DICT.length-total-chapterWords(0)} كلمة في ${CH.length-1} باب تاني</b></div>
+    <div style="display:flex;align-items:center;gap:10px">${ic('trophy')}<b style="font-size:16px">${(PROD.dict-total-chapterWords(0)).toLocaleString('en-US')} كلمة في ${PROD.chapters-1} باب تاني</b></div>
     <div class="sub" style="font-size:15.5px;line-height:26px;margin-top:8px">الباب الأول مجاني بالكامل، وكلمات كل باب بتفتح مع الباب بتاعها في النسخة الكاملة.</div>
     <a class="btn amb" style="margin-top:12px" href="#/full">${PRICE?'شوف النسخة الكاملة · '+PRICE+' يورو':'شوف النسخة الكاملة'}</a></div>`}`;
   glRender();
@@ -3105,11 +3105,11 @@ window.glCh=(c)=>{
   const i=$('#gs'); if(i&&keep){i.value=keep;glRender()}
 };
 R.trapdict=()=>{
-  if(!isPaid())return paywall('قاموس الفخاخ في النسخة الكاملة',TRD.length+' كلمة بتقلب جواب العبارة، محسوبة من الـ'+Q.length+' عبارة الرسمية.');
-  TITLE='قاموس الفخاخ'; bar('قاموس الفخاخ',TRD.length+' كلمة');
+  if(!isPaid())return paywall('قاموس الفخاخ في النسخة الكاملة',PROD.traps+' كلمة بتقلب جواب العبارة، محسوبة من الـ'+PROD.statements.toLocaleString('en-US')+' عبارة الرسمية.');
+  TITLE='قاموس الفخاخ'; bar('قاموس الفخاخ',PROD.traps+' كلمة');
   $('#app').innerHTML=`
   <div class="card" style="padding:16px"><b style="font-size:17px">الكلمات اللي بتقلب الجواب</b>
-    <div class="sub" style="margin-top:4px">${TRD.length} كلمة، كل واحدة محسوبة من الـ${Q.length} عبارة: كام عبارة فيها وكام واحدة جوابها خاطئة.</div></div>
+    <div class="sub" style="margin-top:4px">${PROD.traps} كلمة، كل واحدة محسوبة من الـ${PROD.statements.toLocaleString('en-US')} عبارة: كام عبارة فيها وكام واحدة جوابها خاطئة.</div></div>
   ${TRD.map(t=>`<div class="card" style="margin-top:12px;padding:16px">
       <div style="display:flex;align-items:center;gap:10px">
         <span class="trapword">${esc(t.it)}</span>
@@ -3342,7 +3342,7 @@ R.full=()=>{
   TITLE='النسخة الكاملة'; bar('النسخة الكاملة','',true);
   const gets=[['book',PROD.chapters+' فصل بشرح مصري كامل'],['list',PROD.statements.toLocaleString('en-US')+' عبارة رسمية بترجمتها'],
     ['shield','محاكاة الامتحان بالوقت والنتيجة'],
-    ['zap',TRD.length+' كلمة فخ'],['translate',DICT.length+' كلمة في القاموس'],['chart','إحصائياتك ومستواك وأخطاؤك']];
+    ['zap',PROD.traps+' كلمة فخ'],['translate',PROD.dict.toLocaleString('en-US')+' كلمة في القاموس'],['chart','إحصائياتك ومستواك وأخطاؤك']];
   if(isPaid()){
     $('#app').innerHTML=`
     <div class="card lockcard">
@@ -3697,8 +3697,8 @@ window.offerBuy=()=>{buySheet()};
 R.offer=()=>{
   TITLE='النسخة الكاملة'; bar('النسخة الكاملة','',true);
   const items=[
-    ['book',CH.length+' فصل بشرح مصري','كل باب من أبواب الوزارة، بالمصري'],
-    ['list',Q.length.toLocaleString('en-US')+' عبارة رسمية','نفس عبارات الامتحان، وترجمة عربية جنب كل واحدة'],
+    ['book',PROD.chapters+' فصل بشرح مصري','كل باب من أبواب الوزارة، بالمصري'],
+    ['list',PROD.statements.toLocaleString('en-US')+' عبارة رسمية','نفس عبارات الامتحان، وترجمة عربية جنب كل واحدة'],
     ['translate','القاموس','إيطالي بمصري، وكلمات الفخ اللي توقّعك'],
     ['book','الكتب الثلاثة PDF','كتاب العلامات · كتاب القواعد · كتاب الأسئلة'],
     ['refresh','تحديثات مجانية','أي إضافة بتوصلك من غير ما تدفع تاني']
