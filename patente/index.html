@@ -1418,7 +1418,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v125';
+const APP_VER='pb-v126';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -3013,7 +3013,7 @@ R.gloss=(n)=>{
   let ch=(n===undefined||n===null||n==='')?((S.dch===undefined||S.dch===null)?FREE_CH:+S.dch):(n==='all'?-1:+n);
   if(isNaN(ch))ch=FREE_CH;
   if(ch!==-1&&ch!==0&&!CHM[ch])ch=FREE_CH;
-  if(!glCan(ch)){ if(n!==undefined&&n!==null&&n!=='')return paywall('قاموس الباب '+n+' في النسخة الكاملة','كلمات الباب الأول مجانية، وباقي '+CH.length-1+' باب بتفتح بعد الشراء.'); ch=FREE_CH; }
+  if(!glCan(ch)){ if(n!==undefined&&n!==null&&n!=='')return paywall(ch===-1?'قاموس كل الأبواب في النسخة الكاملة':'قاموس الباب '+n+' في النسخة الكاملة','كلمات الباب الأول مجانية، وباقي '+(CH.length-1)+' باب بتفتح بعد الشراء.'); ch=FREE_CH; }
   window._glch=ch; S.dch=ch; save();
   const all=ch===-1, total=all?DICT.length:chapterWords(ch);
   const kind=window._glk||'all';
@@ -3648,7 +3648,7 @@ let LAST_ROUTE='';
 function lockedRoute(h){
   const p=String(h||'').replace(/^#\/?/,'').split('/');
   const r=p[0]||'home';
-  if(r==='gloss'||r==='trapdict'||r==='cards'||r==='full'||r==='offer'||r==='papers'||r==='traps')return true;
+  if(r==='trapdict'||r==='cards'||r==='full'||r==='offer'||r==='papers'||r==='traps')return true;
   if(r==='exam'&&p[1]==='start')return true;
   if((r==='ch'||r==='lesson'||r==='part')&&p[1])return +p[1]!==FREE_CH;
   if(r==='p'&&p[1]==='q'&&p[2]!=null){const q=Q[QI[p[2]]];return !!q&&+q[1]!==FREE_CH}
