@@ -1418,7 +1418,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v113';
+const APP_VER='pb-v114';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:77};
 window.APP_VER=APP_VER;
@@ -1963,7 +1963,7 @@ R.home=()=>{
     <div class="hAst"><b>${st.a?st.acc+'%':'—'}</b><small>دقة الإجابات</small></div>
     <div class="hAst">${dd!=null?`<b>${Math.max(0,dd)}</b><small>أيام على الامتحان</small>`:'<b>حدّد</b><small>ميعاد الامتحان</small>'}</div>
   </a>
-  <div class="bankcap">بنك وزارة النقل الرسمي — إصدار 2025، محدّث 21 سبتمبر 2026</div>
+  <div class="bankcap">بنك وزارة النقل الرسمي — إصدار 2025، محدّث 2026</div>
 
   <a class="hAmem" href="#/hub">
     <div class="hAmemtop"><span class="hAic">${ic('book')}</span>
@@ -3621,7 +3621,7 @@ window.paySheet=()=>{
    +'<div class="ps-head"><div class="ps-logo">'+markSVG('mkPay')+'</div>'
    +'<h1>افتح الرخصة الإيطالية<br>كاملة</h1><div class="ps-prod">Patente B</div></div>'
    +'<div class="ps-list">'+lines.map(t=>'<div class="ps-row">'+ck+'<span>'+t+'</span></div>').join('')+'</div>'
-   +'<div class="ps-bank">بنك وزارة النقل الرسمي — إصدار 2025، محدّث 21 سبتمبر 2026</div>'
+   +'<div class="ps-bank">بنك وزارة النقل الرسمي — إصدار 2025، محدّث 2026</div>'
    +'<div class="ps-price"><div class="ps-pinfo"><div class="ps-name">'+PAY.name+'</div><div class="ps-sub">'+PAY.sub+'</div></div>'
    +'<div class="ps-money"><div class="ps-now">'+PAY.now+'€</div>'
    +'<div class="ps-cut"><span class="ps-badge">-'+off+'%</span><span class="ps-was">'+PAY.was+'€</span></div></div></div>'
