@@ -1418,7 +1418,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v122';
+const APP_VER='pb-v123';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -2854,7 +2854,7 @@ function smartPlan(){
 }
 function smartLine(){
   const p=smartPlan();
-  return p.ok?'نص الأسئلة من أضعف فصولك، ونصها من البنك كله — عشان النتيجة تفضل مقياس حقيقي'
+  return p.ok?'اعرف إيه اللي محتاج تراجعه — عشان النتيجة تفضل مقياس حقيقي'
              :'لسه مفيش تاريخ كفاية، فالورقة دي هتتسحب عشوائي زي أي ورقة تانية';
 }
 function smartIds(){
