@@ -1424,7 +1424,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v128';
+const APP_VER='pb-v129';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -2782,7 +2782,7 @@ R.exam=(a)=>{
     <h2>جاهز للامتحان</h2>
     <div class="sub" style="margin-top:4px">${paid?'30 عبارة، 20 دقيقة، والنجاح بـ3 أخطاء أو أقل — نفس قواعد امتحان الوزارة.':'10 عبارات من الفصل الأول، تصحيح في الآخر — تجربة سريعة.'}</div>
     <div class="rows" style="margin-top:14px;border-radius:12px">
-      <a class="rw" href="#/exam/start" style="text-decoration:none;color:inherit">
+      <a class="rw" id="tour-exam-paid" href="#/exam/start" style="text-decoration:none;color:inherit">
         <span class="ic">${ic('clock')}</span>
         <span class="tx"><b style="font-size:15.5px">امتحان تجريبي</b><small>${paid?'30 عبارة · 20 دقيقة · 3 أخطاء كحد أقصى':'10 عبارات · تصحيح في الآخر'}</small></span>
         <span class="ch">${ic(paid?'chev':'lock')}</span></a>
@@ -3500,7 +3500,7 @@ const TOUR=[
  {r:'#/study',s:'#tour-chapters',t:'الفصول',b:'25 باب، والأول مفتوح بالكامل ومجاني'},
  {r:'#/gloss',s:'#tour-dict',t:'القاموس',b:'كل مصطلح بمعناه، وكلمات الفخ اللي بتتلغبط فيها'},
  {r:'#/settings',s:'#tour-listen',t:'الاستماع',b:'تسمع النطق قبل ما تحفظ'},
- {r:'#/exam',s:'#tour-exam',t:'جرّب الامتحان',b:'10 عبارات من الفصل الأول، تصحيح في الآخر، من غير فلوس'},
+ {r:'#/exam',s:'#tour-exam',paidS:'#tour-exam-paid',t:'جرّب الامتحان',b:'10 عبارات من الفصل الأول، تصحيح في الآخر، من غير فلوس'},
  {r:'#/exam',s:'#tour-papers',t:'الأوراق',b:'100 ورقة، كل ورقة 30 عبارة بقواعد الوزارة'},
  {r:'#/exam',s:'#tour-smart',t:'الورقة الذكية',b:'نصها من أضعف 5 أبواب عندك، والغلط بيتوزن 4 أضعاف'},
  {r:'#/exam',s:'#tabs',t:'التنقّل تحت',b:'أربع تابات ثابتة: الرئيسية، القاموس، الامتحان، الإعدادات'},
@@ -3515,12 +3515,12 @@ window.tourEnd=()=>{TRN=null;['tscrim','thole','ttip'].forEach(id=>{const e=$('#
 function tourShow(){
   if(TRN==null)return;
   if(TRN>=TOUR.length)return tourEnd();
-  const st=TOUR[TRN], want=st.r||'#/home';
+  const st=TOUR[TRN], want=st.r||'#/home', sel=(isPaid()&&st.paidS)||st.s;
   if(location.hash!==want)location.hash=want;
   let n=0;
   (function waitEl(){
     if(TRN==null)return;
-    const el=$(st.s);
+    const el=$(sel);
     if(el||++n>40)return tourPaint(el,st);
     setTimeout(waitEl,50);
   })();
