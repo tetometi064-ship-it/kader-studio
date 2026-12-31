@@ -1418,7 +1418,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v121';
+const APP_VER='pb-v122';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -2790,7 +2790,7 @@ R.exam=(a)=>{
         <span class="ch">${ic('chev')}</span></a>`
       :`<a class="rw" href="#/full" style="text-decoration:none;color:inherit">
         <span class="ic">${ic('zap')}</span>
-        <span class="tx"><b style="font-size:15.5px">ورقة ذكية</b><small>نص الأسئلة من أضعف فصولك، ونصها من البنك كله</small></span>
+        <span class="tx"><b style="font-size:15.5px">ورقة ذكية</b><small>اعرف إيه اللي محتاج تراجعه</small></span>
         <span class="ch">${ic('lock')}</span></a>`}
     </div>
     ${paid?`<div class="sub" style="margin-top:10px;font-size:14.5px">خلصت ${sat} من ${PAPER_N} ورقة.</div>`:''}
@@ -3607,6 +3607,7 @@ window.paySheet=()=>{
   const ck='<span class="ps-ck"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>';
   const lines=[
     PROD.chapters+' فصل مشروحين بالمصري، باب باب بشرحه وأمثلته',
+    'فيديو ملخص لكل فصل',
     PROD.statements.toLocaleString('en-US')+' عبارة رسمية بترجمة عربية، على قائمة الوزارة، محدّث سبتمبر 2026',
     'قاموس '+PROD.dict.toLocaleString('en-US')+' كلمة إيطالي بمصري، و'+PROD.traps+' كلمة فخ',
     PROD.cards+' بطاقة إشارات، إشارة ورا إشارة',
