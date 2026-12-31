@@ -1239,6 +1239,12 @@ window.PIT_ENT_CFG={"api":"https://patente-licence.patente-1lles.workers.dev","p
       });
     },
 
+    release: function (key) {
+      var k = normaliseKey(key);
+      if (!k) return Promise.reject({ code: 'invalid' });
+      return post('/release', { key: k });
+    },
+
     checkin: function () {
       if (!ENT.token) return Promise.resolve();
       return post('/checkin', { token: ENT.token }).then(function (j) {
@@ -1418,7 +1424,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v126';
+const APP_VER='pb-v127';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -3681,7 +3687,20 @@ window.keyGo=()=>{
     let t='مش قادرين نوصل للسيرفر دلوقتي. الكود بتاعك زي ما هو، جرّب تاني بعد شوية.';
     if(c==='invalid')t='الكود مش صح. راجع الإيميل اللي وصلك بعد الدفع.';
     else if(c==='disabled')t='الكود ده ملغي (استرجاع أو إيقاف).';
-    else if(c==='limit')t='الكود ده اتفعّل على جهازين خلاص.';
+    else if(c==='limit'){
+      t='الكود ده اتفعّل على جهازين خلاص.';
+      if(msg){
+        msg.innerHTML='الكود ده اتفعّل على جهازين خلاص.<br><button class="btn out" style="margin-top:8px;width:auto" id="pitkeyfree">افتح مكان على الجهاز ده</button>'
+          +'<div class="foot" style="margin-top:6px">ده هيفصل الكود عن الأجهزة التانية، وتقدر تفعّله عليها تاني بعدين.</div>';
+        var fb=document.getElementById('pitkeyfree');
+        if(fb)fb.onclick=function(){fb.disabled=true;fb.textContent='بنفتح مكان…';
+          window.PIT_ENT_API.release(k).then(function(){return window.PIT_ENT_API.activate(k)})
+            .then(function(){if(msg)msg.textContent='تم. بنفتح النسخة الكاملة…';setTimeout(function(){location.reload()},700)})
+            .catch(function(){if(msg)msg.textContent='مش قادرين نوصل للسيرفر دلوقتي. الكود بتاعك زي ما هو، جرّب تاني بعد شوية.';if(fb){fb.disabled=false;fb.textContent='افتح مكان على الجهاز ده'}})};
+      }
+      if(btn){btn.disabled=false;btn.textContent='فعّل'}
+      return;
+    }
     else if(c==='not-configured')t='الكود مش صح. راجع الإيميل اللي وصلك بعد الدفع.';
     else if(c==='need-activation'||c==='wrong-device')t='حصلت مشكلة في ربط الكود بالجهاز. جرّب تاني.';
     if(msg)msg.textContent=t;
@@ -3834,7 +3853,7 @@ R.vocab=()=>{
     <a class="rw" href="#/traps"><span class="ic s-vocab">${ic('chart')}</span>
       <span class="tx"><b>كلمات الفخ بالنسب</b><small>كام عبارة فيها الكلمة، وكام واحدة منها جوابها خاطئ</small></span><span class="ch">${ic('chev')}</span></a>
   </div>
-  <div class="foot">${isPaid()?num(PROD.dict)+' كلمة في المجموع · '+PROD.traps+' منهم كلمة فخ':num(DICT.length)+' كلمة في الباب الأول · الباقي في النسخة الكاملة'}</div>`;
+  <div class="foot">${isPaid()?num(PROD.dict)+' كلمة في المجموع · '+PROD.traps+' منهم كلمة فخ':num(chapterWords(FREE_CH))+' كلمة في الباب الأول · الباقي في النسخة الكاملة'}</div>`;
   $('#stick').innerHTML='';
 };
 
