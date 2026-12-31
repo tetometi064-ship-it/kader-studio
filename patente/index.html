@@ -1418,7 +1418,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v116';
+const APP_VER='pb-v117';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:77};
 window.APP_VER=APP_VER;
@@ -3328,7 +3328,7 @@ R.about=()=>{
   <div class="rows" style="margin-top:12px">
     <div class="rw"><span class="tx"><b>الإصدار</b><small>${APP_VER} · بنك محدّث سبتمبر 2026</small></span></div>
     <div class="rw"><span class="tx"><b>بنك الأسئلة</b><small>محدّث سبتمبر 2026</small></span></div>
-    <div class="rw"><span class="tx"><b>عدد العبارات</b><small>${Q.length} عبارة · ${CH.length} فصل</small></span></div>
+    <div class="rw"><span class="tx"><b>عدد العبارات</b><small>${PROD.statements.toLocaleString('en-US')} عبارة · ${PROD.chapters} فصل</small></span></div>
   </div>
   <div class="card" style="margin-top:12px"><b style="font-size:15px">الأسئلة جاية منين؟</b>
     <div class="sub" style="margin-top:6px">العبارات الرسمية من وزارة البنية التحتية والنقل الإيطالية، بوابة السائق (Portale dell'Automobilista)، ملف «Conseguimento A-B» بتاريخ 21 سبتمبر 2026. الشرح والترجمة من عندنا.</div></div>
