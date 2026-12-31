@@ -984,7 +984,7 @@ window.PIT_ENT_CFG={"api":"https://patente-licence.patente-1lles.workers.dev","p
   var API = String(CFG.api || '/api').replace(/\/$/, '');
   var KID = CFG.kid || 'k1';
   var KV = CFG.kv || 1;
-  var BUILD = CFG.build || 'dev';
+  function buildTag(){ return (window.APP_VER || CFG.build || 'dev'); }
   var CHECKOUT = CFG.checkout || 'https://payhip.com/b/PLACEHOLDER';
   var LS = { tok: 'pit-ent', kek: 'pit-kek', dev: 'pit-dev', mask: 'pit-keymask' };
 
@@ -1102,14 +1102,14 @@ window.PIT_ENT_CFG={"api":"https://patente-licence.patente-1lles.workers.dev","p
   }
 
   function fetchBin(name) {
-    return fetch('./' + name + '?v=' + encodeURIComponent(BUILD), { cache: 'default' }).then(function (r) {
+    return fetch('./' + name + '?v=' + encodeURIComponent(buildTag()), { cache: 'default' }).then(function (r) {
       if (!r.ok) throw new Error('fetch ' + name + ' ' + r.status);
       return r.arrayBuffer();
     });
   }
 
   function fetchManifest() {
-    return fetch('./content-manifest.json?v=' + encodeURIComponent(BUILD), { cache: 'default' }).then(function (r) {
+    return fetch('./content-manifest.json?v=' + encodeURIComponent(buildTag()), { cache: 'default' }).then(function (r) {
       if (!r.ok) throw new Error('manifest ' + r.status);
       return r.json();
     });
@@ -1206,7 +1206,7 @@ window.PIT_ENT_CFG={"api":"https://patente-licence.patente-1lles.workers.dev","p
 
       return p.then(function (have) {
         if (have) return have;
-        return post('/trial', { dev: deviceId(), ver: BUILD }).then(function (j) {
+        return post('/trial', { dev: deviceId(), ver: buildTag() }).then(function (j) {
           lsSet(LS.tok, j.token);
           return verifyToken(j.token).then(function (pl) { return { payload: pl, token: j.token }; });
         });
@@ -1224,7 +1224,7 @@ window.PIT_ENT_CFG={"api":"https://patente-licence.patente-1lles.workers.dev","p
     activate: function (key) {
       var k = normaliseKey(key);
       if (!k) return Promise.reject(new Error('empty'));
-      return post('/activate', { key: k, dev: deviceId(), ver: BUILD }).then(function (j) {
+      return post('/activate', { key: k, dev: deviceId(), ver: buildTag() }).then(function (j) {
         return verifyToken(j.token).then(function (pl) {
           if (pl.t !== 'full') throw new Error('not-full');
           return deriveKEK(k, kekInfo('full')).then(function (kek) {
@@ -1276,7 +1276,7 @@ window.PIT_ENT_CFG={"api":"https://patente-licence.patente-1lles.workers.dev","p
     /* a device without a full licence gets the public chapter-1 file: no keys, no network
        round trip to the licence service, so the free chapter opens offline. */
     if (tier !== 'full') {
-      return fetch('./free.json?v=' + encodeURIComponent(BUILD), { cache: 'default' }).then(function (r) {
+      return fetch('./free.json?v=' + encodeURIComponent(buildTag()), { cache: 'default' }).then(function (r) {
         if (!r.ok) throw new Error('free ' + r.status);
         return r.json();
       }).then(function (core) {
@@ -1424,7 +1424,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v127';
+const APP_VER='pb-v128';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -2033,7 +2033,7 @@ R.study=()=>{
     ${[['all','الكل'],['started','بدأتها'],['left','لسه فيها'],['free','المجاني']].map(([k,t])=>
       `<button class="pillbtn ${CHF===k?'on':''}" onclick="chFilter('${k}')">${t}</button>`).join('')}
   </div>
-  <div class="chrows">
+  <div class="chrows" id="tour-chapters">
   ${list.map(c=>{
     const x=chStat(c.n), lk=lockedCh(c.n), free=(!paid&&c.n===1);
     return `<a class="chrow ${lk?'lk':''}" href="#/ch/${c.n}">
@@ -2780,21 +2780,21 @@ R.exam=(a)=>{
   $('#app').innerHTML=`
   <div class="card">
     <h2>جاهز للامتحان</h2>
-    <div class="sub" style="margin-top:4px">30 عبارة، 20 دقيقة، والنجاح بـ3 أخطاء أو أقل — نفس قواعد امتحان الوزارة.</div>
+    <div class="sub" style="margin-top:4px">${paid?'30 عبارة، 20 دقيقة، والنجاح بـ3 أخطاء أو أقل — نفس قواعد امتحان الوزارة.':'10 عبارات من الفصل الأول، تصحيح في الآخر — تجربة سريعة.'}</div>
     <div class="rows" style="margin-top:14px;border-radius:12px">
       <a class="rw" href="#/exam/start" style="text-decoration:none;color:inherit">
         <span class="ic">${ic('clock')}</span>
-        <span class="tx"><b style="font-size:15.5px">امتحان تجريبي</b><small>30 عبارة · 20 دقيقة · 3 أخطاء كحد أقصى</small></span>
+        <span class="tx"><b style="font-size:15.5px">امتحان تجريبي</b><small>${paid?'30 عبارة · 20 دقيقة · 3 أخطاء كحد أقصى':'10 عبارات · تصحيح في الآخر'}</small></span>
         <span class="ch">${ic(paid?'chev':'lock')}</span></a>
-      <a class="rw" href="#/papers" style="text-decoration:none;color:inherit">
+      <a class="rw" id="tour-papers" href="#/papers" style="text-decoration:none;color:inherit">
         <span class="ic">${ic('layers')}</span>
         <span class="tx"><b style="font-size:15.5px">امتحانات</b><small>${PAPER_N} ورقة · كل ورقة 30 عبارة بقواعد الامتحان الحقيقي</small></span>
         <span class="ch">${ic(paid?'chev':'lock')}</span></a>
-      ${paid?`<a class="rw" href="javascript:void(0)" onclick="startSmart()" style="text-decoration:none;color:inherit">
+      ${paid?`<a class="rw" id="tour-smart" href="javascript:void(0)" onclick="startSmart()" style="text-decoration:none;color:inherit">
         <span class="ic">${ic('zap')}</span>
         <span class="tx"><b style="font-size:15.5px">ورقة ذكية</b><small>${smartLine()}</small></span>
         <span class="ch">${ic('chev')}</span></a>`
-      :`<a class="rw" href="#/full" style="text-decoration:none;color:inherit">
+      :`<a class="rw" id="tour-smart" href="#/full" style="text-decoration:none;color:inherit">
         <span class="ic">${ic('zap')}</span>
         <span class="tx"><b style="font-size:15.5px">ورقة ذكية</b><small>أخطائك وأسئلة من أضعف فصولك</small></span>
         <span class="ch">${ic('lock')}</span></a>`}
@@ -2802,9 +2802,9 @@ R.exam=(a)=>{
     ${paid?`<div class="sub" style="margin-top:10px;font-size:14.5px">خلصت ${sat} من ${PAPER_N} ورقة.</div>`:''}
   </div>
   <div class="card" style="margin-top:12px">
-    <div class="sub" style="font-size:15px;line-height:26px">قواعد الجلسة: 30 عبارة <span dir="ltr">VERO / FALSO</span> موزّعة على الـ25 فصل زي الامتحان الحقيقي، و20 دقيقة تبدأ من أول سؤال. النتيجة <span dir="ltr">PROMOSSO</span> لو أخطاءك 3 أو أقل، و<span dir="ltr">RESPINTO</span> لو وصلت 4 أخطاء. الأسئلة إيطالي بس، زي الامتحان.</div>
+    <div class="sub" style="font-size:15px;line-height:26px">${paid?'قواعد الجلسة':'قواعد الامتحان الحقيقي'}: 30 عبارة <span dir="ltr">VERO / FALSO</span> موزّعة على الـ25 فصل زي الامتحان الحقيقي، و20 دقيقة تبدأ من أول سؤال. النتيجة <span dir="ltr">PROMOSSO</span> لو أخطاءك 3 أو أقل، و<span dir="ltr">RESPINTO</span> لو وصلت 4 أخطاء. الأسئلة إيطالي بس، زي الامتحان.</div>
   </div>
-  ${paid?'':`<div class="card" style="margin-top:12px">
+  ${paid?'':`<div class="card" id="tour-exam" style="margin-top:12px">
     <div style="display:flex;align-items:center;gap:10px">${ic('zap')}<b style="font-size:15.5px">جرّب من غير فلوس</b></div>
     <div class="sub" style="font-size:15.5px;line-height:25px;margin-top:6px">10 عبارات من الفصل الأول، تصحيح في الآخر. مش نتيجة رسمية، بس تشوف شكل الامتحان.</div>
     <button class="btn amb" style="margin-top:12px" onclick="startPreview()">${ic('play')}ابدأ التجربة · 10 عبارات</button>
@@ -3033,7 +3033,7 @@ R.gloss=(n)=>{
   $('#app').innerHTML=`
   <div class="card" style="padding:16px"><b style="font-size:17px">${head}</b>
     <div class="sub" style="margin-top:4px">${line} الرقم تحت كل كلمة هو كام مرة جت في بنك الوزارة.</div></div>
-  <div class="gbar">
+  <div class="gbar" id="tour-dict">
     <input type="text" id="gs" placeholder="ابحث بالعربي أو الإيطالي" oninput="glRender()" style="margin-top:0">
     <div class="chfilters" style="margin-top:8px">
       <button class="pillbtn ${kind==='all'?'on':''}" onclick="glKind('all')">كل الكلمات</button>
@@ -3245,7 +3245,7 @@ R.settings=()=>{
 
   <div class="sec"><h2>القراءة والاستماع</h2></div>
   <div class="card">
-    <div class="toggle rowsw" onclick="toggleListen()">
+    <div class="toggle rowsw" id="tour-listen" onclick="toggleListen()">
       <div class="t"><b>وضع الاستماع</b><small>${S.listen?'بيقرأ السؤال بالإيطالي والشرح بالمصري تلقائي':(listenAvail()?'يقرأ السؤال بالإيطالي والشرح بالمصري تلقائي':'الجهاز ده مفيهوش صوت — الوضع مقفول')}</small></div>
       <span class="sw ${S.listen?'on':''}" role="switch" aria-checked="${S.listen?'true':'false'}" aria-label="وضع الاستماع"></span></div>
     <div class="toggle" style="border-bottom:0"><div class="t"><b>سرعة الكلام</b><small>أسرع أو أبطأ</small></div>
@@ -3262,7 +3262,7 @@ R.settings=()=>{
   </div>
 
   <div class="sec"><h2>النسخة</h2></div>
-  <div class="card">
+  <div class="card" id="tour-full">
     <div class="toggle" style="border-bottom:0">
       <div class="t"><b>Patente B</b><small>${paid?('النسخة الكاملة مفعّلة على الجهاز ده'+(keyMask?(' · كود ينتهي بـ '+keyMask):'')):'الفصل الأول بس. الباقي بيتفتح بكود شراء واحد.'}</small></div>
       <span class="chip ${paid?'ok':'red'}">${paid?'مفعّلة':'مقفولة'}</span></div>
@@ -3495,35 +3495,55 @@ function syncCta(r){
 }
 /* ---- first open: welcome + tour ---- */
 const TOUR=[
- {sel:'.hseal',t:'جاهزيتك للامتحان',b:'الدايرة دي محسوبة من دقة إجاباتك ونسبة اللي خلصته من البنك. بتكبر كل ما تحل أكتر.'},
- {sel:'.hgold-btn',t:'كمّل من مكانك',b:'الزرار الدهبي ده بينقلك على الفصل اللي وقفت عنده، من غير ما تدوّر.'},
- {sel:'.hexam',t:'جرّب الامتحان',b:'امتحان مصغّر بنفس قواعد الوزارة، من غير فلوس، عشان تشوف مستواك بسرعة.'},
- {sel:'#tabs',t:'التنقّل كله تحت',b:'أربع تابات ثابتة في كل شاشة: الرئيسية، القاموس، الامتحان، الإعدادات.'},
- {sel:'#tabs a[data-r="exam"]',t:'الامتحان',b:'30 عبارة في 20 دقيقة، والنجاح بـ3 أخطاء أو أقل — نفس قواعد الوزارة.'},
+ {r:'#/home',s:'.hAstats',t:'جاهزيتك للامتحان',b:'الدايرة دي محسوبة من دقة إجاباتك ونسبة اللي خلصته من البنك'},
+ {r:'#/home',s:'.hActa',t:'كمّل من مكانك',b:'الزرار الدهبي بينقلك على الفصل اللي وقفت عنده'},
+ {r:'#/study',s:'#tour-chapters',t:'الفصول',b:'25 باب، والأول مفتوح بالكامل ومجاني'},
+ {r:'#/gloss',s:'#tour-dict',t:'القاموس',b:'كل مصطلح بمعناه، وكلمات الفخ اللي بتتلغبط فيها'},
+ {r:'#/settings',s:'#tour-listen',t:'الاستماع',b:'تسمع النطق قبل ما تحفظ'},
+ {r:'#/exam',s:'#tour-exam',t:'جرّب الامتحان',b:'10 عبارات من الفصل الأول، تصحيح في الآخر، من غير فلوس'},
+ {r:'#/exam',s:'#tour-papers',t:'الأوراق',b:'100 ورقة، كل ورقة 30 عبارة بقواعد الوزارة'},
+ {r:'#/exam',s:'#tour-smart',t:'الورقة الذكية',b:'نصها من أضعف 5 أبواب عندك، والغلط بيتوزن 4 أضعاف'},
+ {r:'#/exam',s:'#tabs',t:'التنقّل تحت',b:'أربع تابات ثابتة: الرئيسية، القاموس، الامتحان، الإعدادات'},
+ {r:'#/settings',s:'#tour-full',t:'الإعدادات',b:'اللغة والهدف اليومي والاستماع، ومنها تفعّل النسخة الكاملة'},
 ];
 let TRN=null;
-window.tourStart=()=>{TRN=0;S.tour=1;save();closeSheet();
-  if(!(location.hash===''||location.hash==='#/'||location.hash==='#/home')){location.hash='#/home';setTimeout(tourShow,420);return}
-  setTimeout(tourShow,120)};
+/* the tour walks all ten steps: it navigates to the screen a step lives on and waits for
+   its element instead of skipping it, so the count always matches what is shown */
+window.tourStart=()=>{S.tour=1;save();closeSheet();TRN=0;tourShow()};
 window.tourNext=()=>{if(TRN==null)return;TRN++;tourShow()};
 window.tourEnd=()=>{TRN=null;['tscrim','thole','ttip'].forEach(id=>{const e=$('#'+id);if(e)e.remove()})};
 function tourShow(){
   if(TRN==null)return;
   if(TRN>=TOUR.length)return tourEnd();
-  const st=TOUR[TRN], el=$(st.sel);
-  if(!el){TRN++;return tourShow()}
-  if(!$('#tscrim')){document.body.insertAdjacentHTML('beforeend',
-    '<div id="tscrim" class="tour-scrim" onclick="tourNext()"></div><div id="thole" class="tour-hole"></div><div id="ttip" class="tour-tip"></div>')}
-  const r=el.getBoundingClientRect(), hole=$('#thole');
-  hole.style.cssText=`position:fixed;left:${Math.max(6,r.left-6)}px;top:${Math.max(6,r.top-6)}px;width:${Math.min(innerWidth-12,r.width+12)}px;height:${r.height+12}px;border-radius:16px;box-shadow:0 0 0 9999px rgba(16,24,40,.66);z-index:71;pointer-events:none;border:2px solid var(--amber)`;
-  const tip=$('#ttip');
+  const st=TOUR[TRN], want=st.r||'#/home';
+  if(location.hash!==want)location.hash=want;
+  let n=0;
+  (function waitEl(){
+    if(TRN==null)return;
+    const el=$(st.s);
+    if(el||++n>40)return tourPaint(el,st);
+    setTimeout(waitEl,50);
+  })();
+}
+function tourPaint(el,st){
+  if(TRN==null)return;
+  if(!$('#tscrim'))document.body.insertAdjacentHTML('beforeend',
+    '<div id="tscrim" class="tour-scrim" onclick="tourNext()"></div><div id="thole" class="tour-hole"></div><div id="ttip" class="tour-tip"></div>');
+  const tip=$('#ttip'), hole=$('#thole');
   tip.innerHTML=`<div class="st">خطوة ${TRN+1} من ${TOUR.length}</div>
     <b>${st.t}</b><p>${st.b}</p>
     <div class="row"><button class="btn amb" onclick="tourNext()">${TRN+1>=TOUR.length?'يلا نذاكر':'التالي'}</button>
     <button class="btn out" onclick="tourEnd()">تخطّي</button></div>`;
-  const h=tip.offsetHeight||210;
-  let top=r.bottom+14; if(top+h>innerHeight-10) top=Math.max(10,r.top-h-14);
-  tip.style.top=top+'px';
+  if(el){
+    const r=el.getBoundingClientRect();
+    hole.style.cssText=`position:fixed;left:${Math.max(6,r.left-6)}px;top:${Math.max(6,r.top-6)}px;width:${Math.min(innerWidth-12,r.width+12)}px;height:${r.height+12}px;border-radius:16px;box-shadow:0 0 0 9999px rgba(16,24,40,.66);z-index:71;pointer-events:none;border:2px solid var(--amber)`;
+    const h=tip.offsetHeight||210;
+    let top=r.bottom+14; if(top+h>innerHeight-10)top=Math.max(10,r.top-h-14);
+    tip.style.top=top+'px';
+  }else{
+    hole.style.cssText='display:none';
+    tip.style.top='38%';
+  }
 }
 function welcomeSheet(){
   sheet(`<div class="welcome">
@@ -3690,15 +3710,16 @@ window.keyGo=()=>{
     else if(c==='limit'){
       t='الكود ده اتفعّل على جهازين خلاص.';
       if(msg){
-        msg.innerHTML='الكود ده اتفعّل على جهازين خلاص.<br><button class="btn out" style="margin-top:8px;width:auto" id="pitkeyfree">افتح مكان على الجهاز ده</button>'
+        msg.innerHTML='<div id="pitkeymsgline">الكود ده اتفعّل على جهازين خلاص.</div>'
+          +'<button class="btn out" style="margin-top:8px;width:auto" id="pitkeyfree">افتح مكان على الجهاز ده</button>'
           +'<div class="foot" style="margin-top:6px">ده هيفصل الكود عن الأجهزة التانية، وتقدر تفعّله عليها تاني بعدين.</div>';
-        var fb=document.getElementById('pitkeyfree');
+        var fb=document.getElementById('pitkeyfree'), line=document.getElementById('pitkeymsgline');
         if(fb)fb.onclick=function(){fb.disabled=true;fb.textContent='بنفتح مكان…';
           window.PIT_ENT_API.release(k).then(function(){return window.PIT_ENT_API.activate(k)})
-            .then(function(){if(msg)msg.textContent='تم. بنفتح النسخة الكاملة…';setTimeout(function(){location.reload()},700)})
-            .catch(function(){if(msg)msg.textContent='مش قادرين نوصل للسيرفر دلوقتي. الكود بتاعك زي ما هو، جرّب تاني بعد شوية.';if(fb){fb.disabled=false;fb.textContent='افتح مكان على الجهاز ده'}})};
+            .then(function(){if(line)line.textContent='تم. بنفتح النسخة الكاملة…';setTimeout(function(){location.reload()},700)})
+            .catch(function(){if(line)line.textContent='مش قادرين نوصل للسيرفر دلوقتي. الكود بتاعك زي ما هو، جرّب تاني بعد شوية.';if(fb){fb.disabled=false;fb.textContent='افتح مكان على الجهاز ده'}})};
       }
-      if(btn){btn.disabled=false;btn.textContent='فعّل'}
+      if(btn){btn.style.display='none'}
       return;
     }
     else if(c==='not-configured')t='الكود مش صح. راجع الإيميل اللي وصلك بعد الدفع.';
