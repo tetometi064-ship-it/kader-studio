@@ -1383,13 +1383,9 @@ window.PIT_SET_IMAGES=function(urls,idx){ IMGS=urls||[]; IDX=idx||[]; };
 function loadImages(){
   if(IMGS&&IMGS.length)return Promise.resolve(IMGS);
   if(_imgP)return _imgP;
-  let tries=0;
-  const attempt=()=>fetch('./images.json?v='+APP_VER)
-    .then(r=>{if(!r.ok)throw new Error('images '+r.status);return r.json()})
-    .then(a=>{if(Array.isArray(a)){IMGS=a;IDX=[]}else if(a&&Array.isArray(a.pics)&&Array.isArray(a.idx)){IMGS=a.pics;IDX=a.idx}else throw new Error('images empty');if(!IMGS.length)throw new Error('images empty');pumpImages();return IMGS})
-    .catch(()=>{tries++;if(tries<4)return new Promise(res=>setTimeout(res,tries*1200)).then(attempt);
-      _imgP=null;return []});
-  _imgP=attempt();
+  /* the figures arrive inside free.json and the sealed bundles; ./images.json has never
+     existed, so asking for it cost four 404s on every load. Nothing to fetch. */
+  _imgP=Promise.resolve(IMGS||[]);
   return _imgP;
 }
 let _imgWatch=null;
@@ -1441,7 +1437,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v160';
+const APP_VER='pb-v161';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -2028,7 +2024,7 @@ R.study=()=>{
   const list=CH.filter(c=>{
     const x=chStat(c.n);
     if(CHF==='started')return x.a>0;
-    if(CHF==='left')return x.a<x.total;
+    if(CHF==='left')return x.a<(x.total||+c.count||0);
     if(CHF==='free')return c.n===1;
     return true;
   });
@@ -2057,6 +2053,7 @@ R.study=()=>{
   <div class="chrows" id="tour-chapters">
   ${list.map(c=>{
     const x=chStat(c.n), lk=lockedCh(c.n), free=(!paid&&c.n===1);
+    const tot=x.total||(+c.count||0);
     return `<a class="chrow ${lk?'lk':''}" href="#/ch/${c.n}">
       <span class="cnum">${c.n}</span>
       <span class="cmain">
@@ -2065,9 +2062,9 @@ R.study=()=>{
         <span class="cfoot">
           ${lk?`<span class="chip amber" style="height:23px;font-size:11.5px;padding:0 8px">${ic('lock')}يتفتح بعد الشراء</span>`
             :free?`<span class="chip ok" style="height:23px;font-size:11.5px;padding:0 8px">مجاني</span>`:''}
-          <span class="cst">أجبت ${x.a} من ${x.total}</span>
+          <span class="cst">أجبت ${x.a} من ${tot}</span>
         </span>
-        <span class="cbar"><i style="width:${x.pct}%"></i></span>
+        <span class="cbar"><i style="width:${tot?Math.round(x.a/tot*100):0}%"></i></span>
       </span>
     </a>`}).join('')}
   </div>
@@ -2779,6 +2776,19 @@ const PAPERS=[[5514,2127,2803,293,5994,5448,2484,6791,3100,6313,1684,5367,6553,6
 /* papers: the first 77 are the fixed set above, the rest are drawn deterministically from
    the paper number, so paper N is always the same 30 statements on every device and reload. */
 const PAPER_N=100;
+/* papers and the exam index the bank by number. If this device holds a shorter bank than
+   the build expected - a partial load, a rebuild that changed the count - an index can point
+   past the end and the exam screen used to throw «Cannot read properties of undefined».
+   Every starter now filters to statements that exist and says so instead of crashing. */
+function liveIds(ids){return (ids||[]).filter(function(i){return Q[i]!==undefined})}
+function examNotReady(){
+  /* the diagnostic stays off the customer's screen: logged, and kept on window for support */
+  try{ window.PATENTE_DIAG={bank:Q.length,need:30}; console.warn('examNotReady: bank '+Q.length+' · a paper needs 30'); }catch(e){}
+  sheet('<h2>الورقة دي مش جاهزة على الجهاز ده</h2>'
+   +'<p class="sub" style="font-size:15.5px;line-height:26px">المحتوى مش كامل على الجهاز. جرب تعيد تحميل التطبيق، ولو فضلت المشكلة قولّنا.</p>'
+   +'<button class="btn amb" style="margin-top:12px" onclick="location.reload()">إعادة تحميل</button>'
+   +'<button class="btn ghost" style="margin-top:8px" onclick="closeSheet()">تمام</button>');
+}
 function paperIds(n){
   if(n<=PAPERS.length) return PAPERS[n-1].slice();
   let s=(n*2654435761)>>>0;
@@ -2802,7 +2812,13 @@ R.exam=(a)=>{
   const paid=isPaid();
   const sat=Object.keys(S.papers||{}).length;
   const last=S.exams.slice(-3).reverse();
-  $('#app').innerHTML=`
+  const trialCard=paid?'':`<div class="card" id="tour-exam">
+    <div style="display:flex;align-items:center;gap:10px">${ic('zap')}<b style="font-size:15.5px">جرب من غير فلوس</b></div>
+    <div class="sub" style="font-size:15.5px;line-height:25px;margin-top:6px">10 عبارات من الفصل الأول، تصحيح في الآخر. مش نتيجة رسمية، بس تشوف شكل الامتحان.</div>
+    <button class="btn amb" style="margin-top:12px" onclick="startPreview()">${ic('play')}ابدأ التجربة · 10 عبارات</button>
+    <a class="btn ghost" style="margin-top:8px" href="#/ch/1">جرب الفصل الأول مجانا</a>
+  </div>`;
+  $('#app').innerHTML=`${trialCard}
   <div class="card">
     <h2>جاهز للامتحان</h2>
     <div class="sub" style="margin-top:4px">${paid?'30 عبارة، 20 دقيقة، والنجاح بـ3 أخطاء أو أقل — نفس قواعد امتحان الوزارة.':'10 عبارات من الفصل الأول، تصحيح في الآخر — تجربة سريعة.'}</div>
@@ -2829,12 +2845,7 @@ R.exam=(a)=>{
   <div class="card" style="margin-top:12px">
     <div class="sub" style="font-size:15px;line-height:26px">${paid?'قواعد الجلسة':'قواعد الامتحان الحقيقي'}: 30 عبارة <span class="t-lat" dir="ltr">VERO / FALSO</span> موزعة على الـ25 فصل زي الامتحان الحقيقي، و20 دقيقة تبدأ من أول سؤال. النتيجة <span class="t-lat" dir="ltr">PROMOSSO</span> لو أخطاءك 3 أو أقل، و <span class="t-lat" dir="ltr">RESPINTO</span> لو وصلت 4 أخطاء. الأسئلة إيطالي بس، زي الامتحان.</div>
   </div>
-  ${paid?'':`<div class="card" id="tour-exam" style="margin-top:12px">
-    <div style="display:flex;align-items:center;gap:10px">${ic('zap')}<b style="font-size:15.5px">جرب من غير فلوس</b></div>
-    <div class="sub" style="font-size:15.5px;line-height:25px;margin-top:6px">10 عبارات من الفصل الأول، تصحيح في الآخر. مش نتيجة رسمية، بس تشوف شكل الامتحان.</div>
-    <button class="btn amb" style="margin-top:12px" onclick="startPreview()">${ic('play')}ابدأ التجربة · 10 عبارات</button>
-    <a class="btn ghost" style="margin-top:8px" href="#/ch/1">جرب الفصل الأول مجانا</a>
-  </div>`}
+
   ${last.length?`<div class="sec"><h2>آخر المحاولات</h2><a href="#/stats">كل الإحصائيات ›</a></div>
   <div class="rows">${last.map(h=>`<div class="rw"><span class="ic">${ic(h.err<=3?'check':'x')}</span>
     <span class="tx"><b style="font-size:15px">${h.err<=3?'PROMOSSO':'RESPINTO'}</b><small>${h.date}</small></span>
@@ -2911,14 +2922,14 @@ function smartIds(){
   return {ids:out.slice(0,30),smart:plan.ok};
 }
 window.startSmart=()=>{
-  const r=smartIds();
-  if(r.ids.length!==30)return;
-  EX={ids:r.ids,ans:[],i:0,start:Date.now(),end:Date.now()+20*60*1000,running:true,done:false,smart:r.smart};
+  const r=smartIds(), ids=liveIds(r.ids);
+  if(ids.length!==30)return examNotReady();
+  EX={ids,ans:[],i:0,start:Date.now(),end:Date.now()+20*60*1000,running:true,done:false,smart:r.smart};
   location.hash='#/exam/run';
 };
 window.startPaper=(n)=>{
-  const ids=paperIds(n);
-  if(ids.length!==30)return;
+  const ids=liveIds(paperIds(n));
+  if(ids.length!==30)return examNotReady();
   EX={ids,ans:[],i:0,start:Date.now(),end:Date.now()+20*60*1000,running:true,done:false,paper:n};
   location.hash='#/exam/run';
 };
@@ -2927,11 +2938,15 @@ window.startPreview=()=>{
   startPractice(ids,{title:'تجربة الامتحان',sub:'10 عبارات · تصحيح في الآخر',exam:true,preview:true});
 };
 window.startExam=()=>{
-  EX={ids:examIds(),ans:[],i:0,start:Date.now(),end:Date.now()+20*60*1000,running:true,done:false};
+  const ids=liveIds(examIds());
+  if(ids.length!==30)return examNotReady();
+  EX={ids,ans:[],i:0,start:Date.now(),end:Date.now()+20*60*1000,running:true,done:false};
   location.hash='#/exam/run';
 };
 const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 function exRun(){
+  if(!EX||!EX.ids||!EX.ids.length)return location.hash='#/exam';
+  if(Q[EX.ids[EX.i]]===undefined){ EX.i++; if(EX.i>=EX.ids.length)return exFinish(); return exRun(); }
   TITLE='الامتحان'; bar('الامتحان',(EX.i+1)+' من '+EX.ids.length,true,true);
   const q=Q[EX.ids[EX.i]], ans=EX.ans[EX.i];
   $('#app').innerHTML=`
@@ -3041,7 +3056,9 @@ const chapterWords=n=>(wordsByChapter()[+n]||[]).length;
 const glCan=c=>(isPaid()||+c===0||+c===FREE_CH);   /* chapter 1 and the no-chapter words are free */
 R.gloss=(n)=>{
   const paid=isPaid();
-  let ch=(n===undefined||n===null||n==='')?((S.dch===undefined||S.dch===null)?FREE_CH:+S.dch):(n==='all'?-1:+n);
+  /* the remembered chapter is a paid convenience: on a free device it can point at a chapter
+     it cannot read, so free always opens on the free chapter */
+  let ch=(n===undefined||n===null||n==='')?((!paid||S.dch===undefined||S.dch===null)?FREE_CH:+S.dch):(n==='all'?-1:+n);
   if(isNaN(ch))ch=FREE_CH;
   if(ch!==-1&&ch!==0&&!CHM[ch])ch=FREE_CH;
   if(!glCan(ch)){ if(n!==undefined&&n!==null&&n!=='')return paywall(ch===-1?'قاموس كل الأبواب في النسخة الكاملة':'قاموس الباب '+n+' في النسخة الكاملة','كلمات الباب الأول مجانية، وباقي '+(CH.length-1)+' باب بتفتح بعد الشراء.'); ch=FREE_CH; }
@@ -3677,7 +3694,7 @@ window.paySheet=()=>{
   const ck='<span class="ps-ck"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>';
   const lines=[
     PROD.chapters+' فصل مشروحين بالمصري، باب باب بشرحه وأمثلته',
-    'فيديو ملخص لكل فصل',
+    'فيديوهات شرح للفصول، بتنزل تباعاً',
     PROD.statements.toLocaleString('en-US')+' عبارة رسمية بترجمة عربية، على قائمة الوزارة، محدث سبتمبر 2026',
     'قاموس '+PROD.dict.toLocaleString('en-US')+' كلمة إيطالي بمصري، و'+PROD.traps+' كلمة فخ',
     PROD.cards+' بطاقة إشارات، إشارة ورا إشارة',
