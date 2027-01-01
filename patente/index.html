@@ -1429,7 +1429,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v143';
+const APP_VER='pb-v144';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -4053,6 +4053,479 @@ function bootApp(){
  addEventListener('load',function(){ sw.register('sw.js').then(check).catch(function(){}); setTimeout(check,1200); });
  addEventListener('focus',check);
  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible')check(); });
+})();
+</script>
+<style>
+/* ================= v144 · study intelligence =================
+   weak points, the plan, and the one next thing. palette only: navy ground,
+   gold accent, the same surfaces and radii the rest of the app uses. */
+.mi-now{display:flex;align-items:center;gap:10px;margin-top:12px;padding:14px 16px;border-radius:16px;
+  background:var(--sur);border:1px solid var(--bd);box-shadow:0 16px 34px -26px #000;color:var(--tx);text-align:start;width:100%}
+.mi-now:active{background:var(--sur2)}
+.mi-now .mi-lb{flex:none;font-size:12px;font-weight:800;color:var(--gold);border:1px solid var(--gold);
+  border-radius:9px;padding:3px 8px;line-height:16px}
+.mi-now b{flex:1;min-width:0;font-size:16px;font-weight:700;line-height:25px}
+.mi-now .mi-ar{flex:none;color:var(--mu);width:16px;height:16px}
+.mi-wk{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 16px;text-align:start;
+  border-bottom:1px solid var(--bd);color:inherit;background:none;border-left:0;border-right:0;border-top:0}
+.mi-wk:last-child{border-bottom:0}
+.mi-wk:active{background:var(--sur2)}
+.mi-wk .ic{width:22px;height:22px;color:var(--amber);flex:none;display:grid;place-items:center}
+.mi-wk .tx{flex:1;min-width:0}
+.mi-wk .tx b{display:block;font-size:15.5px;font-weight:600;line-height:25px}
+.mi-wk .tx small{display:block;font-size:14.5px;color:var(--mu);line-height:22px}
+</style>
+<script>
+/* ================= v144 · study intelligence =================
+   Three things, all computed on the device from answers already stored:
+   1. weak points - a rate per part, with a minimum sample, ranked by what costs marks
+   2. a study plan - today and the next few days, re-derived from state on every render
+   3. one line on the home screen that says what to do next
+   No model, no network call, no new dependency, nothing added to the bank. */
+(function(){
+'use strict';
+var HIST_MAX=4000;
+var MI={minAtt:8,minQ:5,minAll:25,top:4,secPerQ:40,newPartAt:0.6};
+
+/* ---------- small arabic helpers, same voice as the rest of the app ---------- */
+function swal(n){n=+n;return n===1?'سؤال واحد':n===2?'سؤالين':(n>=3&&n<=10?n+' أسئلة':n+' سؤال')}
+function dayAr(n){n=+n;return n===1?'يوم':n===2?'يومين':(n>=3&&n<=10?n+' أيام':n+' يوم')}
+function shortName(s,n){s=String(s||'');n=n||26;if(s.length<=n)return s;
+  var c=s.slice(0,n),sp=c.lastIndexOf(' ');return (sp>10?c.slice(0,sp):c).replace(/[،,\s]+$/,'')+'…'}
+function plural(n,one,two,many){return n===1?one:(n===2?two:n+' '+many)}
+
+/* ---------- answer history ----------
+   practice answers already live in S.ans + S.wrongN; hbase freezes what was there
+   before this build so nothing is counted twice, and S.hist carries every answer from
+   now on with its source (0 practice, 1 mock exam). Exam answers count for weakness
+   and never for the practice progress figures. */
+function dayInt(){var d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
+function miInit(){
+  if(!Q||!Q.length)return;
+  if(!Array.isArray(S.hist))S.hist=[];
+  if(S.hbase&&typeof S.hbase==='object')return;
+  var b={},k,i,w,last;
+  for(k in S.ans){i=QI[+k];if(i===undefined)continue;
+    w=S.wrongN[k]||0;last=(S.ans[k]===Q[i][2])?1:0;
+    b[k]=[w+(last?1:0),w];}
+  S.hbase=b;save();
+}
+function logAns(k,ok,src){
+  if(!Q||!Q.length)return;
+  miInit();
+  if(!Array.isArray(S.hist))S.hist=[];
+  S.hist.push([k,ok?1:0,src?1:0,dayInt()]);
+  if(S.hist.length>HIST_MAX)S.hist=S.hist.slice(S.hist.length-HIST_MAX);
+}
+function perQ(){
+  miInit();
+  var m={},k,h,e,i,r;
+  for(k in (S.hbase||{})){h=S.hbase[k];if(!h)continue;m[k]={pA:h[0]||0,pB:h[1]||0,xA:0,xB:0}}
+  var H=Array.isArray(S.hist)?S.hist:[];
+  for(i=0;i<H.length;i++){
+    r=H[i];if(!r)continue;
+    e=m[r[0]]||(m[r[0]]={pA:0,pB:0,xA:0,xB:0});
+    if(r[2]){e.xA++;if(!r[1])e.xB++}else{e.pA++;if(!r[1])e.pB++}
+  }
+  return m;
+}
+/* practice answers, recorded the same way the app already records them */
+var _rec=recordAns;
+recordAns=function(n,v){
+  try{
+    var i=QI[n];
+    if(i!==undefined&&Q[i]&&canSeeQ(Q[i]))logAns(Q[i][0],v===Q[i][2],0);
+  }catch(e){}
+  return _rec(n,v);
+};
+/* the 30-statement mock exam: weakness yes, practice progress no */
+var _fin=exFinish;
+exFinish=function(){
+  var wasDone=!!(EX&&EX.done);
+  var out=_fin.apply(null,arguments);
+  try{
+    if(EX&&!wasDone&&Q&&Q.length){
+      miInit();
+      if(!Array.isArray(S.hist))S.hist=[];
+      var day=dayInt(),k,a,qq;
+      /* EX.ids holds indexes into Q, the same way exRun reads them */
+      for(k=0;k<EX.ids.length;k++){
+        a=EX.ans[k];if(a===undefined)continue;
+        qq=Q[EX.ids[k]];if(!qq)continue;
+        S.hist.push([qq[0],a===qq[2]?1:0,1,day]);
+      }
+      if(S.hist.length>HIST_MAX)S.hist=S.hist.slice(S.hist.length-HIST_MAX);
+      save();
+    }
+  }catch(e){}
+  return out;
+};
+
+/* ---------- parts ---------- */
+function partIndex(){
+  var out=[],P=DATA.parts||{},claimed={};
+  CH.forEach(function(c){
+    var ps=P[String(c.n)]||[],tot=(BY[c.n]||[]).length||1;
+    ps.forEach(function(p,ix){
+      var ids=((p.qs)||[]).map(function(x){return QI[x]}).filter(function(i){return i!==undefined});
+      if(!ids.length)return;
+      var fresh=[];
+      ids.forEach(function(i){var k=Q[i][0];if(!claimed[k]){claimed[k]=1;fresh.push(i)}});
+      out.push({ch:c.n,pi:ix+1,h:p.h||('جزء '+(ix+1)),ar:p.ar||'',ids:ids,fresh:fresh,
+        w:(DIST[c.n]||1)*(ids.length/tot)});
+    });
+  });
+  return out;
+}
+function partStats(){
+  var idx=partIndex(),m=perQ(),rows=[];
+  idx.forEach(function(p){
+    /* a recap part that repeats questions already counted before it is not a separate
+       weakness: it would just rank the same mistakes twice */
+    if(p.fresh.length<Math.max(1,Math.round(p.ids.length*0.5)))return;
+    var att=0,bad=0,dist=0,exB=0,exA=0;
+    p.fresh.forEach(function(i){
+      var e=m[Q[i][0]];if(!e)return;
+      var a=e.pA+e.xA;if(!a)return;
+      att+=a;bad+=e.pB+e.xB;dist++;exB+=e.xB;exA+=e.xA;
+    });
+    if(!att)return;
+    rows.push({ch:p.ch,pi:p.pi,h:p.h,ids:p.ids,fresh:p.fresh,att:att,bad:bad,dist:dist,
+      exA:exA,exB:exB,rate:bad/att,w:p.w,loss:(bad/att)*p.w});
+  });
+  rows.sort(function(a,b){return (b.loss-a.loss)||(b.bad-a.bad)});
+  return rows;
+}
+function weakParts(){
+  var rows=partStats(),st=allStat(),ok=[],near=[];
+  rows.forEach(function(r){
+    if(r.att>=MI.minAtt&&r.dist>=MI.minQ&&r.bad>0)ok.push(r);
+    else if(r.att<MI.minAtt)near.push(r);
+  });
+  ok.sort(function(a,b){return (b.loss-a.loss)||(b.bad-a.bad)});
+  return {rows:rows,ok:ok,near:near.slice(0,3),enough:(st.a>=MI.minAll&&ok.length>0),total:st.a};
+}
+
+/* ---------- practice starters ---------- */
+function unlockedIds(){
+  var out=[];
+  CH.forEach(function(c){if(!lockedCh(c.n))out=out.concat(BY[c.n]||[])});
+  return out;
+}
+function partIds(ch,pi){
+  var P=partsOf(ch),p=P[pi-1];
+  if(!p)return [];
+  return ((p.qs)||[]).map(function(x){return QI[x]}).filter(function(i){return i!==undefined&&canSeeQ(Q[i])});
+}
+function wrongFirst(ids){
+  var m=perQ(),bad=[],rest=[];
+  ids.forEach(function(i){var e=m[Q[i][0]];var b=e?(e.pB+e.xB):0;if(b)bad.push(i);else rest.push(i)});
+  return pick(bad,bad.length).concat(pick(rest,rest.length));
+}
+function startPart(ch,pi,n){
+  var ids=wrongFirst(partIds(ch,pi));
+  if(!ids.length)return toast('الجزء ده مش متاح');
+  var P=partsOf(ch),p=P[pi-1]||{};
+  startPractice(ids.slice(0,n||ids.length),{title:shortName(p.h||('جزء '+pi),32),sub:'الفصل '+ch+' · جزء '+pi});
+}
+window.miStart=function(kind,ch,pi,n){
+  if(kind==='part')return startPart(ch,pi,n);
+  if(kind==='miss'){
+    var ids=pick(mistakeList(null),999);
+    if(!ids.length)return toast('مفيش أخطاء محفوظة');
+    return startPractice(ids.slice(0,n||ids.length),{title:'مراجعة أخطاء',sub:'الأسئلة اللي جاوبتها غلط'});
+  }
+  if(kind==='hard'){
+    var hd=pick(hardList(),999);
+    if(!hd.length)return toast('مفيش أسئلة صعبة محفوظة');
+    return startPractice(hd.slice(0,n||hd.length),{title:'الأسئلة الصعبة',sub:'غلطت فيها مرتين أو أكتر'});
+  }
+  var pool=unlockedIds();
+  if(!pool.length)return;
+  startPractice(pick(pool,Math.min(n||20,pool.length)),{title:'هدف النهارده',sub:(n||20)+' سؤال'});
+};
+
+/* ---------- the plan ---------- */
+function nextNewParts(){
+  var m=perQ(),out=[];
+  partIndex().forEach(function(p){
+    if(lockedCh(p.ch))return;
+    if(p.fresh.length<Math.max(1,Math.round(p.ids.length*0.5)))return;
+    var seen=0;
+    p.fresh.forEach(function(i){var e=m[Q[i][0]];if(e&&(e.pA+e.xA))seen++});
+    if(seen/p.fresh.length<MI.newPartAt)out.push(p);
+  });
+  return out;
+}
+function planBlocks(left,w,goal){
+  var out=[];
+  if(left<=0)return out;
+  var top=w.ok[0];
+  if(top){
+    var n=Math.min(left,15,top.ids.length);
+    out.push({kind:'part',ch:top.ch,pi:top.pi,n:n,icon:'flame',
+      title:'«'+shortName(top.h)+'»',why:'أضعف جزء عندك · غلطت في '+top.bad+' من '+top.att});
+    left-=n;
+  }
+  var ms=mistakeList(null).length;
+  if(left>0&&ms>0){
+    var n2=Math.min(left,Math.max(10,Math.round(goal/3)),ms);
+    out.push({kind:'miss',n:n2,icon:'refresh',title:'مراجعة أخطاء',why:'أسئلة جاوبتها غلط قبل كده'});
+    left-=n2;
+  }
+  var np=nextNewParts()[0];
+  if(left>0&&np){
+    var n3=Math.min(left,20);
+    out.push({kind:'part',ch:np.ch,pi:np.pi,n:n3,icon:'book',title:'«'+shortName(np.h)+'»',why:'جزء جديد · الفصل '+np.ch});
+    left-=n3;
+  }
+  var hd=hardList().length;
+  if(left>0&&hd>0){
+    var n4=Math.min(left,hd);
+    out.push({kind:'hard',n:n4,icon:'flame',title:'الأسئلة الصعبة',why:'غلطت فيها مرتين أو أكتر'});
+    left-=n4;
+  }
+  if(left>0){
+    var early=(allStat().a<MI.minAll);
+    out.push({kind:'quiz',n:left,icon:'zap',
+      title:(early?'أسئلة من الفصل الأول':'أسئلة من اللي خلصته'),
+      why:(early?'تمرين عام لحد ما يبقى عندك تاريخ':'عشان تثبت اللي عرفته')});
+  }
+  return out;
+}
+function planDays(n,w){
+  var out=[],newp=nextNewParts(),weak=w.ok,i,o,a,b,lb;
+  for(i=1;i<=n;i++){
+    lb=(i===1?'بكرة':(i===2?'بعد بكرة':'بعد 3 أيام'));
+    a=weak.length?weak[(i-1)%weak.length]:null;
+    b=newp[i-1]||null;
+    o={label:lb,n:S.goal||40};
+    if(a&&b){o.title='مراجعة «'+shortName(a.h,22)+'»';o.why=lb+' · ومعاه جزء جديد من الفصل '+b.ch}
+    else if(a){o.title='مراجعة «'+shortName(a.h,22)+'»';o.why=lb+' · أضعف جزء عندك'}
+    else if(b){o.title='جزء جديد: «'+shortName(b.h,22)+'»';o.why=lb+' · الفصل '+b.ch}
+    else{o.title='امتحان تجريبي كامل';o.why=lb;o.n=30}
+    out.push(o);
+  }
+  return out;
+}
+/* ---------- the one next thing ---------- */
+function nextAction(){
+  var st=allStat(),goal=S.goal||40;
+  var done=(S.today&&S.today.d===todayStr())?(S.today.n||0):0;
+  var left=Math.max(0,goal-done);
+  var dd=daysTo(S.examDate);
+  var w=weakParts();
+  var top=w.ok[0];
+  var n,ms,nx,nxs;
+  if(dd!=null&&dd>=0&&dd<=2){
+    return {tag:(dd<=0?'النهارده':'فاضل '+dayAr(dd)),href:'#/exam',line:'امتحان تجريبي كامل'};
+  }
+  if(top){
+    n=Math.min(15,top.ids.length);
+    return {tag:'أضعف جزء',href:'javascript:void(0)',go:'part',ch:top.ch,pi:top.pi,n:n,
+      line:'خد '+swal(n)+' من «'+shortName(top.h,14)+'»'};
+  }
+  ms=mistakeList(null).length;
+  if(st.a>=MI.minAll&&ms>0){
+    return {tag:'غلطاتك',href:'#/p/miss/all',line:'راجع '+swal(ms)+' غلط'};
+  }
+  if(st.a<MI.minAll){
+    return {tag:'أول خطوة',href:'#/ch/1',line:'خد 10 أسئلة من الفصل الأول'};
+  }
+  if(left>0){
+    return {tag:'هدف النهارده',href:'#/p/today',line:'فاضل '+swal(left)+' من الهدف'};
+  }
+  nx=nextChapter();nxs=chStat(nx.c.n);
+  return {tag:'كمل',href:'#/ch/'+nx.c.n,line:'الفصل '+nx.c.n+' — فاضل '+(nxs.total-nxs.a)+' سؤال'};
+}
+function homeLine(){
+  var app=$('#app');if(!app)return;
+  var a;try{a=nextAction()}catch(e){return}
+  if(!a)return;
+  var act=(a.href==='javascript:void(0)');
+  var el=document.createElement(act?'button':'a');
+  if(act)el.type='button';else el.href=a.href;
+  el.className='mi-now';
+  el.innerHTML='<span class="mi-lb">'+esc(a.tag)+'</span><b>'+esc(a.line)+'</b><span class="mi-ar">'+ic('next')+'</span>';
+  if(a.go==='part')el.onclick=function(){miStart('part',a.ch,a.pi,a.n)};
+  var hero=app.querySelector('.hAhero');
+  if(hero&&hero.parentNode===app&&hero.nextSibling)app.insertBefore(el,hero.nextSibling);
+  else app.insertBefore(el,app.firstChild);
+}
+
+/* ---------- screen: weak points ---------- */
+function weakRow(r){
+  var pct=Math.round(r.rate*100);
+  return '<button class="mi-wk" onclick="miStart(\'part\','+r.ch+','+r.pi+',15)">'
+    +'<span class="ic">'+ic('flame')+'</span>'
+    +'<span class="tx"><b>'+esc(r.h)+'</b><small>الفصل '+r.ch+' · غلطت في '+r.bad+' من '+r.att+'</small></span>'
+    +(pct>=35?'<span class="chip red">':'<span class="chip amber">')+pct+'%</span></button>';
+}
+function nearRow(r){
+  var need=Math.max(0,MI.minAtt-r.att);
+  return '<button class="mi-wk" onclick="miStart(\'part\','+r.ch+','+r.pi+',15)">'
+    +'<span class="ic" style="color:var(--mu)">'+ic('list')+'</span>'
+    +'<span class="tx"><b>'+esc(r.h)+'</b><small>الفصل '+r.ch+' · محتاج '+swal(need)+' كمان</small></span>'
+    +'<span class="num">'+r.att+'</span></button>';
+}
+R.weak=function(){
+  TITLE='نقاط الضعف';bar('نقاط الضعف','الأجزاء اللي بتخسر فيها درجات');
+  var w=weakParts(),top=w.ok.slice(0,MI.top),html;
+  if(!w.enough){
+    emptyScreen('لسه مفيش حاجة أقولها بجد',
+      w.total<MI.minAll
+        ?'محتاج تجاوب '+swal(MI.minAll)+' على الأقل عشان أقدر أقولك فين بتغلط. اللي جاوبته مش كفاية، وأي ترتيب هطلعه دلوقتي هيبقى تخمين مش تحليل.'
+        :'فيه أجزاء جاوبت فيها شوية، بس كل جزء محتاج '+swal(MI.minAtt)+' على الأقل قبل ما يدخل المقارنة. كمل شوية وأنا هرتبهم لوحدي.',
+      [['#/quiz','اختبر نفسك'],['#/ch/1','ابدأ الفصل الأول']],{title:'نقاط الضعف',icon:'chart'});
+    return;
+  }
+  html='<div class="card">'
+    +'<div style="display:flex;align-items:center;gap:8px">'+ic('chart')+'<b style="font-size:16px">إزاي بحسبها</b></div>'
+    +'<div class="sub" style="font-size:15px;line-height:25px;margin-top:8px">من إجاباتك انت، مش من عدد الغلط: نسبة الغلط في كل جزء، والجزء مش بيدخل الحساب غير لما يكون فيه '+swal(MI.minAtt)+' على الأقل. والترتيب باللي بياخد منك درجات في الامتحان، لأن كل فصل بياخد عدد أسئلة مختلف في الامتحان الرسمي.</div></div>'
+    +'<div class="sec"><h2>'+plural(top.length,'أضعف جزء عندك','أضعف جزئين عندك','أجزاء عندك')+'</h2><a href="#/plan">خطة النهارده ›</a></div>'
+    +'<div class="rows">'+top.map(weakRow).join('')+'</div>';
+  if(w.near.length){
+    html+='<div class="sec"><h2>لسه مش كفاية</h2><span class="sub" style="font-size:15px">'+plural(w.near.length,'جزء واحد','جزئين','أجزاء')+'</span></div>'
+      +'<div class="rows">'+w.near.map(nearRow).join('')+'</div>';
+  }
+  html+='<div class="card" style="margin-top:12px"><div class="sub" style="font-size:15px;line-height:25px">الجزء اللي بتغلط فيه كتير بيظهر في الأول، والسؤال اللي غلطت فيه قبل كده بيجيلك هو الأول في التمرين.</div></div>';
+  $('#app').innerHTML=html;
+  $('#stick').innerHTML='';
+};
+
+/* ---------- screen: the plan ---------- */
+function blockRow(b){
+  return '<button class="mi-wk" onclick="miStart(\''+b.kind+'\','+(b.ch||0)+','+(b.pi||0)+','+b.n+')">'
+    +'<span class="ic">'+ic(b.icon)+'</span>'
+    +'<span class="tx"><b>'+esc(b.title)+'</b><small>'+esc(b.why)+'</small></span>'
+    +'<span class="num">'+swal(b.n)+'</span></button>';
+}
+function dayRow(x){
+  return '<div class="mi-wk" style="border-bottom:1px solid var(--bd)">'
+    +'<span class="ic" style="color:var(--mu)">'+ic('calendar')+'</span>'
+    +'<span class="tx"><b>'+esc(x.title)+'</b><small>'+esc(x.why)+'</small></span>'
+    +'<span class="num">'+swal(x.n)+'</span></div>';
+}
+function examCard(dd,rem,goal){
+  if(dd==null){
+    return '<div class="card" style="margin-top:12px">'
+      +'<div style="display:flex;align-items:center;gap:8px">'+ic('calendar')+'<b style="font-size:16px">ميعاد امتحانك</b></div>'
+      +'<div class="sub" style="font-size:15px;line-height:25px;margin-top:8px">حدد الميعاد من الإعدادات، وأنا أحسب الوتيرة على أساسه وأقولك كل يوم توصل لفين.</div>'
+      +'<a class="btn ghost" style="margin-top:12px" href="#/settings">حدد الميعاد</a></div>';
+  }
+  if(dd<0){
+    return '<div class="card" style="margin-top:12px">'
+      +'<div class="sub" style="font-size:15px;line-height:25px">الميعاد اللي محفوظ فات ('+esc(fmtDate(S.examDate))+'). ظبطه من الإعدادات عشان أحسب صح.</div>'
+      +'<a class="btn ghost" style="margin-top:12px" href="#/settings">ظبط الميعاد</a></div>';
+  }
+  var need=Math.ceil(rem/Math.max(1,dd));
+  var body=rem>0
+    ?('لسه فيه '+rem+' سؤال ما شفتهومش. بالوتيرة دي محتاج '+need+' سؤال في اليوم عشان تخلص قبل الامتحان.')
+    :'شفت البنك كله مرة. الوقت ده للمراجعة والامتحانات التجريبية.';
+  var warn=(rem>0&&need>goal)
+    ?'<div class="sub" style="font-size:15px;line-height:25px;margin-top:8px;color:var(--amber)">هدفك دلوقتي '+goal+' في اليوم، يعني أقل من كده. اختار: تزيد الهدف من الإعدادات، أو تخلي آخر الأيام للامتحانات التجريبية.</div>'
+    :'';
+  return '<div class="card" style="margin-top:12px">'
+    +'<div style="display:flex;align-items:center;gap:8px">'+ic('calendar')+'<b style="font-size:16px">فاضل '+dayAr(dd)+'</b></div>'
+    +'<div class="sub" style="font-size:15px;line-height:25px;margin-top:8px">'+body+'</div>'+warn+'</div>';
+}
+R.plan=function(){
+  TITLE='خطة المذاكرة';bar('خطة المذاكرة','النهارده والأيام اللي جاية');
+  var goal=S.goal||40,d=todayStr();
+  var done=(S.today&&S.today.d===d)?(S.today.n||0):0;
+  var left=Math.max(0,goal-done);
+  var w=weakParts(),blocks=planBlocks(left,w,goal),days=planDays(3,w);
+  var dd=daysTo(S.examDate);
+  var un=unlockedIds(),seen=0;
+  un.forEach(function(i){if(S.ans[Q[i][0]]!==undefined)seen++});
+  var rem=un.length-seen;
+  var mins=Math.round(goal*MI.secPerQ/60);
+  var html='<div class="stat3">'
+    +'<div class="c"><b>'+done+'/'+goal+'</b><small>هدف النهارده</small></div>'
+    +'<div class="c"><b>'+(un.length?Math.round(seen/un.length*100):0)+'%</b><small>خلصته من البنك</small></div>'
+    +'<div class="c"><b>'+((dd!=null&&dd>=0)?dd:'—')+'</b><small>'+((dd!=null&&dd>=0)?'يوم على الامتحان':'ميعاد الامتحان')+'</small></div>'
+    +'</div>';
+  html+='<div class="card" style="margin-top:12px">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">'+(left?('فاضل '+swal(left)):'خلصت هدف النهارده')+'</b><span class="num" dir="ltr">'+done+'/'+goal+'</span></div>'
+    +'<div class="prog '+(left?'':'ok')+'" style="margin-top:10px"><i style="width:'+Math.min(100,Math.round(done/goal*100))+'%"></i></div>'
+    +'<div class="sub" style="font-size:15px;line-height:24px;margin-top:10px">'+(left?('الهدف كله حوالي '+mins+' دقيقة، على '+MI.secPerQ+' ثانية للسؤال.'):'مش لازم تزيد. لو عندك وقت، امتحان تجريبي أنفع من عشر أسئلة زيادة.')+'</div></div>';
+  if(blocks.length){
+    html+='<div class="sec"><h2>اعمله دلوقتي</h2><span class="sub" style="font-size:15px">'+plural(blocks.length,'خطوة واحدة','خطوتين','خطوات')+'</span></div>'
+      +'<div class="rows">'+blocks.map(blockRow).join('')+'</div>';
+  }
+  html+='<div class="sec"><h2>الأيام اللي جاية</h2><span class="sub" style="font-size:15px">3 أيام</span></div>'
+    +'<div class="rows">'+days.map(dayRow).join('')+'</div>';
+  html+=examCard(dd,rem,goal);
+  html+='<div class="card" style="margin-top:12px"><div class="sub" style="font-size:15px;line-height:25px">الخطة بتتحسب من حالتك دلوقتي في كل مرة تفتحها، فلو غبت يوم مش هتلاقيها بقت غلط: بترجع تلاقي اللي فاضل على حاله. وبتتغير لوحدها كل ما تجاوب.</div></div>';
+  $('#app').innerHTML=html;
+  $('#stick').innerHTML='';
+};
+
+/* ---------- today's goal, plan-aware (was: 20 random statements) ---------- */
+var _rp=R.p;
+R.p=function(a){
+  if(a==='today'){
+    var goal=S.goal||40,d=todayStr();
+    var done=(S.today&&S.today.d===d)?(S.today.n||0):0;
+    var left=Math.max(0,goal-done);
+    if(!left)return toast('خلصت هدف النهارده');
+    var w=weakParts(),blocks=planBlocks(left,w,goal),first=blocks[0];
+    if(first&&first.kind==='part')return startPart(first.ch,first.pi,first.n);
+    if(first&&first.kind==='miss')return miStart('miss',0,0,first.n);
+    if(first&&first.kind==='hard')return miStart('hard',0,0,first.n);
+    return miStart('quiz',0,0,left);
+  }
+  return _rp.apply(null,arguments);
+};
+
+/* ---------- entries ---------- */
+var _home=R.home;
+R.home=function(){var o=_home.apply(null,arguments);try{homeLine()}catch(e){}return o};
+
+var _train=R.train;
+R.train=function(){
+  var o=_train.apply(null,arguments);
+  try{
+    var app=$('#app');if(!app)return o;
+    var w=weakParts();
+    var box=document.createElement('div');
+    box.className='rows';box.style.marginTop='12px';
+    box.innerHTML='<a class="rw" href="#/weak"><span class="ic s-train">'+ic('flame')+'</span>'
+      +'<span class="tx"><b>نقاط الضعف</b><small>'+(w.enough?plural(w.ok.length,'جزء واحد محتاج شغل','جزئين محتاجين شغل','أجزاء محتاجة شغل'):'لسه محتاج إجابات أكتر')+'</small></span>'
+      +'<span class="ch">'+ic('next')+'</span></a>'
+      +'<a class="rw" href="#/plan"><span class="ic s-study">'+ic('calendar')+'</span>'
+      +'<span class="tx"><b>خطة المذاكرة</b><small>النهارده و3 أيام قدام</small></span>'
+      +'<span class="ch">'+ic('next')+'</span></a>';
+    app.appendChild(box);
+  }catch(e){}
+  return o;
+};
+
+var _stats=R.stats;
+R.stats=function(){
+  var o=_stats.apply(null,arguments);
+  try{
+    var app=$('#app');if(!app)return o;
+    var a=document.createElement('a');
+    a.className='btn ghost';a.style.marginTop='12px';a.href='#/weak';
+    a.innerHTML=ic('flame')+'نقاط الضعف بالتفصيل';
+    app.appendChild(a);
+  }catch(e){}
+  return o;
+};
+
+var _set=R.settings;
+R.settings=function(){
+  var o=_set.apply(null,arguments);
+  try{
+    var app=$('#app');if(!app)return o;
+    var a=document.createElement('a');
+    a.className='btn ghost';a.style.marginTop='10px';a.href='#/plan';
+    a.innerHTML=ic('zap')+'شوف خطة النهارده';
+    app.appendChild(a);
+  }catch(e){}
+  return o;
+};
 })();
 </script>
 </body>
