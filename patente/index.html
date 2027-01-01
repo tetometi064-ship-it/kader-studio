@@ -203,9 +203,9 @@ main{padding:16px 16px calc(112px + var(--tabh));max-width:1180px;margin:0 auto}
 .sheet.on{transform:translateY(0)}
 .sheet.full{top:0;height:100%;max-height:none;border-radius:0;padding-top:calc(12px + env(safe-area-inset-top));transform:translateY(-102%)}
 .sheet.full.on{transform:translateY(0)}
-.welcome{min-height:calc(100vh - 96px);display:flex;flex-direction:column;gap:10px}
+.welcome{display:flex;flex-direction:column;gap:10px}
 .welcome .whead{display:flex;justify-content:flex-start;flex:none}
-.welcome .wmid{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 4px;min-height:0}
+.welcome .wmid{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:18px 4px 0;min-height:0}
 .welcome .wmid h2{font-size:26px;line-height:32px}
 .welcome .wfoot{flex:none;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
 .lmeta{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:15px;line-height:23px;color:var(--mu)}
@@ -1424,7 +1424,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v134';
+const APP_VER='pb-v135';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -3854,7 +3854,7 @@ R.train=()=>{
     <a class="rw" href="#/quiz"><span class="ic s-train">${ic('layers')}</span>
       <span class="tx"><b>اختبر نفسك</b><small>10 لـ50 سؤال، انت اللي تختار</small></span><span class="ch">${ic('chev')}</span></a>
     <a class="rw" href="#/cards"><span class="ic s-train">${ic('cards')}</span>
-      <span class="tx"><b>بطاقات الإشارات</b><small>${num(DATA.cards.length)} بطاقة</small></span><span class="ch">${ic('chev')}</span></a>
+      <span class="tx"><b>بطاقات الإشارات</b><small>${isPaid()?num(DATA.cards.length)+' بطاقة':num(PROD.cards)+' بطاقة · بتفتح في النسخة الكاملة'}</small></span><span class="ch">${ic('chev')}</span></a>
   </div>
   <div class="rows" style="margin-top:12px">
     <a class="rw" href="#/p/miss/all"><span class="ic s-train">${ic('refresh')}</span>
