@@ -1437,7 +1437,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v170';
+const APP_VER='pb-v171';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3105,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -1945,7 +1945,7 @@ function openWord(word,sent,idx){
   }).join('');
   sheet(`<div style="display:flex;align-items:flex-start;gap:10px">
       <div style="flex:1"><b style="font-family:Inter;font-size:20px;direction:ltr;display:block;text-align:left">${esc(word)}</b>
-        <div class="sub" style="margin-top:4px;font-size:15px">${e?esc(e.ar):(isPaid()?'الكلمة دي مش في القاموس لسه':'الكلمة دي مش من كلمات الباب الأول — القاموس الكامل فيه '+PROD.dict.toLocaleString('en-US')+' كلمة')}</div>
+        <div class="sub" style="margin-top:4px;font-size:15px">${e?esc(e.ar):(isPaid()?'الكلمة دي مش في القاموس لسه':'الكلمة دي مش في الكلمات المجانية — القاموس الكامل فيه '+PROD.dict.toLocaleString('en-US')+' كلمة')}</div>
         ${e&&e.it&&e.it.toLowerCase()!==String(word).toLowerCase()?`<div class="sub" style="font-size:15.5px">الأصل: ${esc(e.it)}</div>`:''}</div>
       <button class="icobtn" onclick="closeSheet()">${ic('x')}</button></div>
     ${e?`<div class="chips" style="margin-top:12px"><span class="chip">${e.f||0} مرة في بنك الوزارة</span>${chn?`<span class="chip">الباب ${chn}</span>`:''}</div>`:''}
