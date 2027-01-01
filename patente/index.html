@@ -1419,6 +1419,12 @@ function hydrate(D){
   QI={}; Q.forEach((q,i)=>QI[q[0]]=i);
   DICT=DATA.dict||[]; TRD=DATA.trapdict||[]; AU=DATA.audio||{}; buildDI(); buildTrapMap();
   setAudio(AU);
+  /* audio/have.json is the live manifest of shipped clips: read it at boot so a new batch of mp3s needs no bundle rebuild */
+  try{
+    if(typeof fetch==='function'&&AU_BASE)fetch(AU_BASE+'have.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(h=>{
+      if(!h)return; setAudio({base:AU_BASE,ext:AU_EXT,have:h}); try{syncAudio()}catch(e){}
+    }).catch(()=>{});
+  }catch(e){}
   /* no audio/ files are deployed yet: AU_HAVE stays null, so nothing tries to fetch a clip
      and every listen button falls back to the device voice (hidden when the device has none) */
   REP={};(DATA.repeated||[]).concat(DATA.alwaysT||[],DATA.alwaysF||[],DATA.mixed||[]).forEach(r=>{REP[String(r.n)]=r});
@@ -1442,7 +1448,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v172';
+const APP_VER='pb-v174';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3105,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -1561,6 +1567,17 @@ function syncAudio(){
   const list=document.querySelectorAll('[data-say],[data-sayid]');
   for(let i=0;i<list.length;i++){
     const el=list[i], ok=audioOK(el);
+    /* the explain-sheet button stays on screen: when its clip is missing it shows why instead of vanishing */
+    if(el.dataset.aud==='ex'){
+      if(!el.dataset.lbl)el.dataset.lbl=el.innerHTML;
+      el.classList.toggle('dim',!ok);
+      el.disabled=!ok;
+      if(ok){ el.removeAttribute('aria-disabled'); el.innerHTML=el.dataset.lbl }
+      else { el.setAttribute('aria-disabled','true'); el.innerHTML=ic('speaker')+'الشرح الصوتي مش جاهز للسؤال ده لسه' }
+      const why=document.getElementById('exwhy');
+      if(why&&el.id==='exsay')why.style.display=ok?'none':'';
+      continue;
+    }
     if(ok){ if(el.dataset.audOff){ el.style.display=el.dataset.audDisp||''; delete el.dataset.audOff } }
     else if(!el.dataset.audOff){ el.dataset.audDisp=el.style.display||''; el.dataset.audOff='1'; el.style.display='none' }
   }
@@ -1828,8 +1845,9 @@ function sheet(html,full,noX){
   $('#shin').innerHTML=body;
   $('#sh').classList.toggle('full',!!full);
   $('#bd').classList.add('on'); $('#sh').classList.add('on');
+  try{syncAudio()}catch(e){}   /* a button that cannot play shows as disabled the moment the sheet opens */
 }
-function closeSheet(){$('#bd').classList.remove('on');$('#sh').classList.remove('on')}
+function closeSheet(){$('#bd').classList.remove('on');$('#sh').classList.remove('on');try{stopSay()}catch(e){}}
 window.summarySoon=()=>{sheet('<h2>ملخص الفصل</h2><p class="sub" style="font-size:15.5px;line-height:26px">بيتصور دلوقتي. أول ما يخلص، الفيديو بيظهر هنا.</p><button class="btn out" style="margin-top:14px" onclick="closeSheet()">تمام</button>')};
 function openMenu(){
   const lockTxt=isPaid()?'':' <span class="chip amber" style="height:22px;font-size:11px">مدفوع</span>';
@@ -3747,9 +3765,9 @@ window.explain=n=>{
       ${itOK?`<button class="btn out" data-sayid="${q[0]}" data-say="${esc(q[4])}" data-lang="it">${ic('speaker')}اسمع الإيطالي</button>`:''}
       ${arOK?`<button class="btn out" data-sayid="${q[0]}" data-say="${esc(q[5])}" data-lang="ar">${ic('speaker')}اسمع الترجمة</button>`:''}
     </div>`:''}
-    ${arOK?`<button class="btn out" style="margin-top:10px;width:100%" data-sayid="${q[0]}" data-aud="ex" data-say="${esc(explainText(q))}" data-lang="ar">${ic('speaker')}اسمع الشرح بالمصري</button>`
-      :`<a class="btn out" style="margin-top:10px;width:100%" href="#/lesson/${q[1]}" onclick="closeSheet()">${ic('book')}الشرح كامل مكتوب في درس الفصل</a>`}
-    <div class="sub" style="margin-top:10px;font-size:14.5px">${arOK?'لو الصوت العربي مش شغال عندك، الشرح كله مكتوب فوق':'الجهاز ده مفيهوش صوت عربي — الشرح مكتوب فوق، ودرس الفصل فيه الشرح كامل'}</div>
+    <button class="btn out ausay" id="exsay" style="margin-top:10px;width:100%" data-sayid="${q[0]}" data-aud="ex" data-say="${esc(explainText(q))}" data-lang="ar">${ic('speaker')}اسمع الشرح بالمصري</button>
+    <div class="sub" id="exwhy" style="display:none;margin-top:8px;font-size:14.5px">الصوت لسه مش متولد للسؤال ده — الشرح مكتوب فوق.</div>
+    <div class="sub" style="margin-top:10px;font-size:14.5px">الشرح بالمصري بيتشغل من ملفاتنا. لو الزرار مقفول، الشرح كله مكتوب فوق وفي درس الفصل.</div>
     <a class="btn ghost" style="margin-top:10px" href="#/lesson/${q[1]}" onclick="closeSheet()">الدرس كامل · الفصل ${q[1]}</a>`);
 };
 
@@ -4263,6 +4281,7 @@ function bootApp(){
 .sec a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
 .tour-tip{max-height:calc(100vh - 16px);overflow:auto;-webkit-overflow-scrolling:touch}
 .btn.qnextb.dim{opacity:.55}
+.btn.dim,.btn:disabled{opacity:.55}
 .qdot.skip,.tile.skip{border-style:dashed;border-color:var(--amber);color:var(--amber)}
 .chfhint{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mu);margin:3px 2px 0}
 .chfhint svg{width:14px;height:14px;flex:none}
