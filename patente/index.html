@@ -1437,7 +1437,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v161';
+const APP_VER='pb-v162';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -3117,7 +3117,7 @@ window.glRender=(more)=>{
     return;
   }
   const pool=ch===-1?DICT.map((g,i)=>i):(wordsByChapter()[ch]||[]);
-  let list=pool.filter(i=>{const g=DICT[i];return !q||g.it.toLowerCase().includes(q)||normAr(g.ar).includes(qn)});
+  let list=pool.filter(i=>{const g=DICT[i];return !q||g.it.toLowerCase().includes(q)||(g.forms||[]).some(f=>String(f).toLowerCase().includes(q))||normAr(g.ar).includes(qn)});
   const gtotal=list.length;
   list=list.slice().sort(byAz?(a,b)=>DICT[a].it.localeCompare(DICT[b].it,'it'):(a,b)=>(DICT[b].f||0)-(DICT[a].f||0)).slice(0,window._glp);
   const chi=wordChapterIndex();
