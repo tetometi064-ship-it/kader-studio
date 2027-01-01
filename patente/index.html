@@ -1448,7 +1448,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v174';
+const APP_VER='pb-v175';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3105,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -3517,7 +3517,7 @@ R.full=()=>{
     <div class="rows" style="margin-top:16px;text-align:right;border-radius:12px">
       ${gets.map(([i2,t])=>`<div class="rw" style="min-height:46px"><span class="ic">${ic(i2)}</span><span class="tx"><b style="font-size:15.5px">${t}</b></span><span class="ic" style="color:var(--ok)">${ic('check')}</span></div>`).join('')}
     </div>
-    <div class="pricebox"><span class="pnum" dir="ltr">${PRICE?PRICE+' €':'—'}</span>
+    <div class="pricebox"><span class="pnum">${PRICE?PRICE+' يورو':'—'}</span>
       <span class="plab">${PRICE?'دفعة واحدة، مدى الحياة':'السعر بيتحدد قريبا'}</span></div>
     <button class="btn amb" style="margin-top:10px" onclick="buySheet()">${PRICE?'اشتر النسخة الكاملة · '+PRICE+' يورو':'الدفع لسه مش متاح'}</button>
     <div class="foot" style="margin-top:8px">الدفع لسه مش متاح — بيتفتح أول ما يبقى جاهز.</div>
@@ -3935,8 +3935,9 @@ R.offer=()=>{
   <div class="card" style="text-align:center;padding:18px 18px;background:var(--qbg)">
     <div style="font-size:14.5px;font-weight:600;color:var(--goldeep)">Patente B</div>
     <div style="display:flex;align-items:baseline;justify-content:center;gap:14px;margin-top:8px">
-      <span dir="ltr" style="font-family:Inter;font-weight:800;font-size:56px;line-height:1.05;letter-spacing:-2px">${PRICE}€</span>
-      <span dir="ltr" style="font-family:Inter;font-weight:600;font-size:22px;color:var(--mu);text-decoration:line-through;text-decoration-thickness:2px">${WAS_PRICE}€</span>
+      <span dir="ltr" style="font-family:Inter;font-weight:800;font-size:56px;line-height:1.05;letter-spacing:-2px">${PRICE}</span>
+      <span style="font-family:Inter;font-weight:700;font-size:24px;color:var(--goldeep)">يورو</span>
+      <span style="font-family:Inter;font-weight:600;font-size:22px;color:var(--mu);text-decoration:line-through;text-decoration-thickness:2px">${WAS_PRICE} يورو</span>
     </div>
     <div class="sub" style="margin-top:6px;font-size:15px">دفعة واحدة، مش اشتراك · والكتب الثلاثة جواها</div>
   </div>
@@ -3952,7 +3953,7 @@ R.offer=()=>{
   </div>
   <div style="height:96px"></div>`;
   $('#stick').innerHTML=`<div class="sticky">
-    <button class="btn amb" onclick="offerBuy()">افتح النسخة الكاملة · ${PRICE}€</button>
+    <button class="btn amb" onclick="offerBuy()">افتح النسخة الكاملة · ${PRICE} يورو</button>
     <div id="offnote" class="foot" style="display:none;text-align:center;margin-top:8px">الدفع لسه مش متاح — بيتفتح أول ما يبقى جاهز.</div>
   </div>`;
 };
@@ -4272,8 +4273,8 @@ function bootApp(){
    Tap targets are 44px, the bar title no longer clips its Arabic descenders,
    the tour card always fits the viewport, and the filter strips say when there
    is more to the side. */
-.bar .ttl{overflow:visible;text-overflow:clip;line-height:34px}
-.bar .barsub{line-height:16px;margin-top:0}
+.bar .ttl{overflow:visible;text-overflow:clip;line-height:32px}
+.bar .barsub{line-height:24px;margin-top:0}
 .icobtn{width:44px;height:44px}
 .pill{height:44px;min-width:44px;justify-content:center;padding:0 10px}
 .qback,.qhelp{width:44px;height:44px}
