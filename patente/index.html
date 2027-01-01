@@ -1437,7 +1437,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v169';
+const APP_VER='pb-v170';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3105,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -1581,7 +1581,7 @@ window.stopSay=()=>{if(canSpeak)speechSynthesis.cancel();clipStop()};
 const DI={};
 function buildDI(){
   for(const k in DI)delete DI[k];
-  DICT.forEach((e,i)=>{(e.forms&&e.forms.length?e.forms:[e.it]).forEach(f=>{if(DI[f]===undefined)DI[f]=i})});
+  DICT.forEach((e,i)=>{if(!e||!e.it)return;(e.forms&&e.forms.length?e.forms:[e.it]).forEach(f=>{if(DI[f]===undefined)DI[f]=i})});
 }
 function dictLookup(w0){
   let w=String(w0||'').toLowerCase().replace(/[\u2019]/g,"'").replace(/^[^a-z\u00e0-\u00ff']+|[^a-z\u00e0-\u00ff']+$/g,'');
@@ -1599,7 +1599,7 @@ let _WCH=null,_WFORM=null;
 function wordFormIndex(){
   if(_WFORM)return _WFORM;
   const m={};
-  DICT.forEach((e,i)=>{(e.forms&&e.forms.length?e.forms:[e.it]).forEach(f=>{
+  DICT.forEach((e,i)=>{if(!e||!e.it)return;(e.forms&&e.forms.length?e.forms:[e.it]).forEach(f=>{
     const k=String(f).toLowerCase(); (m[k]||(m[k]=[])).push(i)})});
   return _WFORM=m;
 }
@@ -1945,10 +1945,11 @@ function openWord(word,sent,idx){
   }).join('');
   sheet(`<div style="display:flex;align-items:flex-start;gap:10px">
       <div style="flex:1"><b style="font-family:Inter;font-size:20px;direction:ltr;display:block;text-align:left">${esc(word)}</b>
-        <div class="sub" style="margin-top:4px;font-size:15px">${e?esc(e.ar):'الكلمة دي مش في القاموس لسه'}</div>
+        <div class="sub" style="margin-top:4px;font-size:15px">${e?esc(e.ar):(isPaid()?'الكلمة دي مش في القاموس لسه':'الكلمة دي مش من كلمات الباب الأول — القاموس الكامل فيه '+PROD.dict.toLocaleString('en-US')+' كلمة')}</div>
         ${e&&e.it&&e.it.toLowerCase()!==String(word).toLowerCase()?`<div class="sub" style="font-size:15.5px">الأصل: ${esc(e.it)}</div>`:''}</div>
       <button class="icobtn" onclick="closeSheet()">${ic('x')}</button></div>
     ${e?`<div class="chips" style="margin-top:12px"><span class="chip">${e.f||0} مرة في بنك الوزارة</span>${chn?`<span class="chip">الباب ${chn}</span>`:''}</div>`:''}
+    ${!e&&!isPaid()?`<button class="btn amb" style="margin-top:12px" onclick="paySheet()">افتح القاموس الكامل · ${PROD.dict.toLocaleString('en-US')} كلمة</button>`:''}
     ${tr?`<button class="chip amber" style="margin-top:12px;height:32px" onclick="openTrap('${esc(tr.it)}')">${ic('zap')}كلمة فخ — اعرف ليه</button>`:''}
     ${chn?`<a class="rw" href="#/ch/${chn}" onclick="closeSheet()" style="margin-top:12px;border:1px solid var(--bd);border-radius:16px;padding:12px">
       <span class="ic">${ic('book')}</span>
@@ -3079,21 +3080,26 @@ function wordsByChapter(){
 }
 const chapterWords=n=>(wordsByChapter()[+n]||[]).length;
 const glCan=c=>(isPaid()||+c===0||+c===FREE_CH);   /* chapter 1 and the no-chapter words are free */
+/* the free payload carries the shape of the whole dictionary but not the words it sells:
+   an entry with no `it` is a locked row, shown in place, opened by the checkout sheet */
+const glLocked=g=>!g||!g.it;
+const glLockCount=()=>DICT.reduce((n,g)=>n+(glLocked(g)?1:0),0);
+const glOpenCount=()=>DICT.length-glLockCount();
 R.gloss=(n)=>{
   const paid=isPaid();
   /* the remembered chapter is a paid convenience: on a free device it can point at a chapter
      it cannot read, so free always opens on the free chapter */
-  let ch=(n===undefined||n===null||n==='')?((!paid||S.dch===undefined||S.dch===null)?FREE_CH:+S.dch):(n==='all'?-1:+n);
+  let ch=(n===undefined||n===null||n==='')?((S.dch===undefined||S.dch===null)?FREE_CH:+S.dch):(n==='all'?-1:+n);
   if(isNaN(ch))ch=FREE_CH;
   if(ch!==-1&&ch!==0&&!CHM[ch])ch=FREE_CH;
-  if(!glCan(ch)){ if(n!==undefined&&n!==null&&n!=='')return paywall(ch===-1?'قاموس كل الأبواب في النسخة الكاملة':'قاموس الباب '+n+' في النسخة الكاملة','كلمات الباب الأول مجانية، وباقي '+(CH.length-1)+' باب بتفتح بعد الشراء.'); ch=FREE_CH; }
   window._glch=ch; S.dch=ch; save();
   const all=ch===-1, total=all?DICT.length:chapterWords(ch);
   const kind=window._glk||'all';
   const head=kind==='trap'?'كلمات الفخ':(all?'كل الكلمات':(ch===0?'كلمات عامة':('كلمات الباب '+ch)));
+  const chLocked=(kind!=='trap'&&!all&&ch!==-1)?((wordsByChapter()[ch]||[]).reduce((n,i)=>n+(glLocked(DICT[i])?1:0),0)):0;
   const line=kind==='trap'?PROD.traps+' كلمة بتقلب جواب العبارة لو اتلغبطت — كام عبارة فيها وكام واحدة جوابها خاطئ.'
     :(all?(paid?PROD.dict.toLocaleString('en')+' كلمة إيطالية بمعناها بالمصري، موزعة على '+PROD.chapters+' باب.'
-              :DICT.length.toLocaleString('en')+' كلمة من الباب الأول مجانية، وباقي القاموس بيتفتح مع النسخة الكاملة.')
+              :glOpenCount().toLocaleString('en')+' كلمة مفتوحة مجاناً من الباب الأول، و'+glLockCount().toLocaleString('en')+' كلمة مقفولة بتفتح مع النسخة الكاملة.')
       :(ch===0?'كلمات في القاموس بس — مفيش عبارة في بنك الوزارة بتستخدمها.'
               :esc((CHM[ch]||{}).ar||'')+' · '+total+' كلمة.'));
   TITLE='القاموس';
@@ -3103,7 +3109,7 @@ R.gloss=(n)=>{
   bar('قاموس الكلمات',kind==='trap'?(PROD.traps+' كلمة فخ'):(all?((paid?PROD.dict:DICT.length).toLocaleString('en')+' كلمة'):(ch===0?('كلمات عامة · '+total+' كلمة'):('الباب '+ch+' · '+total+' كلمة'))));
   $('#app').innerHTML=`
   <div class="card" style="padding:16px"><b style="font-size:17px">${head}</b>
-    <div class="sub" style="margin-top:4px">${line} الرقم تحت كل كلمة هو كام مرة جت في بنك الوزارة.</div></div>
+    <div class="sub" style="margin-top:4px">${line}${chLocked?` <b style="color:var(--amber)">${chLocked.toLocaleString('en')} كلمة مقفولة — دوس على أي واحدة تفتحها مع النسخة الكاملة.</b>`:''} الرقم تحت كل كلمة هو كام مرة جت في بنك الوزارة.</div></div>
   <div class="gbar" id="tour-dict">
     <input type="text" id="gs" placeholder="ابحث بالعربي أو الإيطالي" oninput="glRender()" style="margin-top:0">
     <div class="chfilters" style="margin-top:8px">
@@ -3114,7 +3120,7 @@ R.gloss=(n)=>{
       <button class="pillbtn srt ${window._gls==='az'?'on':''}" onclick="glSort('az')">أبجدي</button>
     </div>
     ${kind==='trap'?'':`<div class="chfilters" style="margin-top:8px">
-      ${paid?`<button class="pillbtn ${(kind==='all'&&all)?'on':''}" onclick="glCh(-1)">كل الأبواب</button>`:''}
+      <button class="pillbtn ${(kind==='all'&&all)?'on':''}" onclick="glCh(-1)">كل الأبواب</button>
       ${CH.map(c=>`<button class="pillbtn ${(kind==='all'&&!all&&+c.n===ch)?'on':''}" onclick="glCh(${+c.n})">${c.n}${glCan(c.n)?'':ic('lock')}</button>`).join('')}
       <button class="pillbtn ${(kind==='all'&&ch===0)?'on':''}" onclick="glCh(0)">عامة</button>
     </div>`}
@@ -3142,12 +3148,20 @@ window.glRender=(more)=>{
     return;
   }
   const pool=ch===-1?DICT.map((g,i)=>i):(wordsByChapter()[ch]||[]);
-  let list=pool.filter(i=>{const g=DICT[i];return !q||g.it.toLowerCase().includes(q)||(g.forms||[]).some(f=>String(f).toLowerCase().includes(q))||normAr(g.ar).includes(qn)});
+  let list=pool.filter(i=>{const g=DICT[i];
+    if(glLocked(g))return !q;   /* a locked row has no text to match, so it only shows in the plain list */
+    return !q||g.it.toLowerCase().includes(q)||(g.forms||[]).some(f=>String(f).toLowerCase().includes(q))||normAr(g.ar).includes(qn)});
   const gtotal=list.length;
-  list=list.slice().sort(byAz?(a,b)=>DICT[a].it.localeCompare(DICT[b].it,'it'):(a,b)=>(DICT[b].f||0)-(DICT[a].f||0)).slice(0,window._glp);
+  const openIdx=list.filter(i=>!glLocked(DICT[i])), lockIdx=list.filter(i=>glLocked(DICT[i]));
+  openIdx.sort(byAz?(a,b)=>DICT[a].it.localeCompare(DICT[b].it,'it'):(a,b)=>(DICT[b].f||0)-(DICT[a].f||0));
+  list=openIdx.concat(lockIdx).slice(0,window._glp);
   const chi=wordChapterIndex();
   $('#gl').innerHTML=list.map(i=>{
     const g=DICT[i];
+    if(glLocked(g))return `<button class="wrow lk" onclick="paySheet()" aria-label="كلمة مقفولة" style="width:100%;background:none;border:0;border-bottom:1px solid var(--bd);padding:12px 4px;cursor:pointer;font:inherit;color:inherit">
+      <span class="colit"><span class="it" style="color:var(--mu);display:flex;align-items:center;gap:6px">${ic('lock')}مقفولة</span></span>
+      <span class="ar" style="color:var(--mu);font-size:14.5px">${chi[i]?('الباب '+chi[i]):'عامة'}</span>
+      <span class="ic" style="color:var(--mu);flex:none">${ic('next')}</span></button>`;
     const m=String(g.ar||'').match(/^(.*?)\s*\(([^)]*)\)\s*$/);
     let ar=(m?m[1]:g.ar)||'', note=(m?m[2]:'')||'';
     const forms=(g.forms||[g.it]).map(x=>String(x).toLowerCase());
@@ -3162,7 +3176,8 @@ window.glRender=(more)=>{
   if(!list.length&&q&&ch!==-1){
     $('#gl').insertAdjacentHTML('beforeend', isPaid()
       ? `<button class="btn ghost" style="margin:14px 0" onclick="glCh(-1)">دور في كل الأبواب</button>`
-      : `<a class="btn amb" style="margin:14px 0" href="#/full">الكلمة دي مش في كلمات الباب الأول · شوف الأبواب التانية</a>`);
+      : `<button class="btn ghost" style="margin:14px 0" onclick="glCh(-1)">دور في كل الأبواب</button>
+         <button class="btn amb" style="margin:0 0 14px" onclick="paySheet()">مفيش كلمة مفتوحة بالبحث ده · ${glLockCount().toLocaleString('en')} كلمة مقفولة تفتح مع النسخة الكاملة</button>`);
   }
   if(gtotal>list.length)$('#gl').insertAdjacentHTML('beforeend',
     `<button class="btn ghost" style="margin:14px 0" onclick="glRender(true)">${Math.min(400,gtotal-list.length)} كلمة كمان · فاضل ${gtotal-list.length} من ${gtotal}</button>`);
@@ -3175,9 +3190,9 @@ window.glKind=k=>{
 };
 window.glCh=(c)=>{
   c=+c;
-  /* a locked chapter pill is a tap inside the glossary, not a route: the sheet keeps the
-     screen the user was reading instead of replacing it and leaving the URL behind */
-  if(!glCan(c))return paySheet();
+  /* a chapter pill is a tap inside the glossary, not a route: the screen stays where it is.
+     A locked chapter opens its list with every row locked, and the row is what opens the
+     checkout sheet — the shape is the pitch, so the chapter itself must not bounce to it. */
   const keep=(($('#gs')||{}).value||'');
   window._glp=400; window._glk='all';
   R.gloss(c);
