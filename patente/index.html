@@ -1429,7 +1429,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v144';
+const APP_VER='pb-v145';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -4091,7 +4091,7 @@ var MI={minAtt:8,minQ:5,minAll:25,top:4,secPerQ:40,newPartAt:0.6};
 function swal(n){n=+n;return n===1?'سؤال واحد':n===2?'سؤالين':(n>=3&&n<=10?n+' أسئلة':n+' سؤال')}
 function dayAr(n){n=+n;return n===1?'يوم':n===2?'يومين':(n>=3&&n<=10?n+' أيام':n+' يوم')}
 function shortName(s,n){s=String(s||'');n=n||26;if(s.length<=n)return s;
-  var c=s.slice(0,n),sp=c.lastIndexOf(' ');return (sp>10?c.slice(0,sp):c).replace(/[،,\s]+$/,'')+'…'}
+  var c=s.slice(0,n),sp=c.lastIndexOf(' ');return (sp>0?c.slice(0,sp):c).replace(/[،,\s]+$/,'')+'…'}
 function plural(n,one,two,many){return n===1?one:(n===2?two:n+' '+many)}
 
 /* ---------- answer history ----------
@@ -4372,11 +4372,18 @@ R.weak=function(){
   TITLE='نقاط الضعف';bar('نقاط الضعف','الأجزاء اللي بتخسر فيها درجات');
   var w=weakParts(),top=w.ok.slice(0,MI.top),html;
   if(!w.enough){
-    emptyScreen('لسه مفيش حاجة أقولها بجد',
-      w.total<MI.minAll
-        ?'محتاج تجاوب '+swal(MI.minAll)+' على الأقل عشان أقدر أقولك فين بتغلط. اللي جاوبته مش كفاية، وأي ترتيب هطلعه دلوقتي هيبقى تخمين مش تحليل.'
-        :'فيه أجزاء جاوبت فيها شوية، بس كل جزء محتاج '+swal(MI.minAtt)+' على الأقل قبل ما يدخل المقارنة. كمل شوية وأنا هرتبهم لوحدي.',
-      [['#/quiz','اختبر نفسك'],['#/ch/1','ابدأ الفصل الأول']],{title:'نقاط الضعف',icon:'chart'});
+    var why=(w.total<MI.minAll
+      ?'محتاج تجاوب '+swal(MI.minAll)+' على الأقل عشان أقدر أقولك فين بتغلط. اللي جاوبته مش كفاية، وأي ترتيب هطلعه دلوقتي هيبقى تخمين مش تحليل.'
+      :'فيه أجزاء جاوبت فيها شوية، بس كل جزء محتاج '+swal(MI.minAtt)+' على الأقل قبل ما يدخل المقارنة. كمل شوية وأنا هرتبهم لوحدي.');
+    $('#app').innerHTML='<div class="card" style="text-align:center;padding:26px 18px">'
+      +'<div class="lockicon" style="background:var(--sur2);color:var(--pri)">'+ic('chart')+'</div>'
+      +'<h2>لسه مفيش حاجة أقولها بجد</h2>'
+      +'<div class="sub" style="margin-top:8px;font-size:15.5px;line-height:26px">'+why+'</div>'
+      +'<div class="grid2" style="margin-top:16px">'
+      +'<a class="btn amb" href="#/ch/1">خد 10 أسئلة من الفصل الأول</a>'
+      +'<a class="btn out" href="#/quiz">اختبر نفسك</a>'
+      +'</div></div>';
+    $('#stick').innerHTML='';
     return;
   }
   html='<div class="card">'
@@ -4441,12 +4448,12 @@ R.plan=function(){
   var rem=un.length-seen;
   var mins=Math.round(goal*MI.secPerQ/60);
   var html='<div class="stat3">'
-    +'<div class="c"><b>'+done+'/'+goal+'</b><small>هدف النهارده</small></div>'
+    +'<div class="c"><b>'+done+' من '+goal+'</b><small>هدف النهارده</small></div>'
     +'<div class="c"><b>'+(un.length?Math.round(seen/un.length*100):0)+'%</b><small>خلصته من البنك</small></div>'
     +'<div class="c"><b>'+((dd!=null&&dd>=0)?dd:'—')+'</b><small>'+((dd!=null&&dd>=0)?'يوم على الامتحان':'ميعاد الامتحان')+'</small></div>'
     +'</div>';
   html+='<div class="card" style="margin-top:12px">'
-    +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">'+(left?('فاضل '+swal(left)):'خلصت هدف النهارده')+'</b><span class="num" dir="ltr">'+done+'/'+goal+'</span></div>'
+    +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">'+(left?('فاضل '+swal(left)):'خلصت هدف النهارده')+'</b></div>'
     +'<div class="prog '+(left?'':'ok')+'" style="margin-top:10px"><i style="width:'+Math.min(100,Math.round(done/goal*100))+'%"></i></div>'
     +'<div class="sub" style="font-size:15px;line-height:24px;margin-top:10px">'+(left?('الهدف كله حوالي '+mins+' دقيقة، على '+MI.secPerQ+' ثانية للسؤال.'):'مش لازم تزيد. لو عندك وقت، امتحان تجريبي أنفع من عشر أسئلة زيادة.')+'</div></div>';
   if(blocks.length){
@@ -4496,7 +4503,9 @@ R.train=function(){
       +'<a class="rw" href="#/plan"><span class="ic s-study">'+ic('calendar')+'</span>'
       +'<span class="tx"><b>خطة المذاكرة</b><small>النهارده و3 أيام قدام</small></span>'
       +'<span class="ch">'+ic('next')+'</span></a>';
-    app.appendChild(box);
+    var foot=app.querySelector('.foot');
+    if(foot&&foot.parentNode===app)app.insertBefore(box,foot);
+    else app.appendChild(box);
   }catch(e){}
   return o;
 };
@@ -4528,5 +4537,7 @@ R.settings=function(){
 };
 })();
 </script>
+
+
 </body>
 </html>
