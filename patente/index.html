@@ -1950,7 +1950,7 @@ R.home=()=>{
     <div class="hAtitle">${chName}</div>
     <div class="hAsub">${paid?'الدرس بالمصري':'الفصل '+nx.c.n+' · مفتوح بالكامل'}</div>
     <div class="hAtrack"><i style="width:${nxs.pct}%"></i></div>
-    <div class="hAmeta"><span>${nxs.c} من ${nxs.total} سؤال</span><span class="hApc">${nxs.pct}%</span></div>
+    <div class="hAmeta"><span>${nxs.a} من ${nxs.total} سؤال</span><span class="hApc">${nxs.pct}%</span></div>
     <a class="hActa" href="#/ch/${nx.c.n}"><span class="hActaIc">${ic('play','fillico')}</span>${paid?'كمل الدرس':'ابدأ الفصل الأول'}</a>
   </div>
 
@@ -2126,7 +2126,7 @@ R.ch=(n)=>{
     return `<a class="rw" href="#/part/${c.n}/${pi+1}">
       <span class="ic">${ic(pi===P.length-1?'layers':'list')}</span>
       <span class="tx"><b>${esc(p.h||'ملخص الفصل')}</b>
-        <small>${qs.length} سؤال · عرفت ${got} من ${qs.length}</small></span>
+        <small>${qs.length} سؤال · جاوبت ${got} من ${qs.length}</small></span>
       <span class="ch">${ic('chev')}</span></a>`}).join('')}</div>
   <button class="btn ghost" style="margin-top:10px" onclick="practiceChapter(${c.n},20)">${ic('refresh')}مراجعة عشوائية من كل الفصل · ${s.total} سؤال</button>
   ${(!isPaid()&&c.n===1)?`<div class="card" style="margin-top:12px;border:1px solid var(--amber)">
