@@ -1105,9 +1105,17 @@ window.PIT_ENT_CFG={"api":"https://patente-licence.patente-1lles.workers.dev","p
   }
 
   function fetchBin(name) {
-    return fetch('./' + name + '?v=' + encodeURIComponent(buildTag()), { cache: 'default' }).then(function (r) {
-      if (!r.ok) throw new Error('fetch ' + name + ' ' + r.status);
-      return r.arrayBuffer();
+    var url = './' + name + '?v=' + encodeURIComponent(buildTag());
+    /* one dropped request on mobile data used to cost the whole paid load: try each
+       bundle a second time before the load gives up */
+    function once() {
+      return fetch(url, { cache: 'default' }).then(function (r) {
+        if (!r.ok) throw new Error('fetch ' + name + ' ' + r.status);
+        return r.arrayBuffer();
+      });
+    }
+    return once().catch(function () {
+      return new Promise(function (res) { setTimeout(res, 700); }).then(once);
     });
   }
 
@@ -1429,7 +1437,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v148';
+const APP_VER='pb-v151';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -1860,11 +1868,14 @@ function render(){
   try{
     if(/[?&]boom=1/.test(location.search))throw new Error('selftest');
     if(!isPaid()&&lockedRoute('#'+h)&&!window.__psGuard){
+      /* a locked route keeps its own URL: the address bar, the screen and the sheet all say
+         the same thing, so a deep link, a bookmark or a reload lands where it pointed */
       window.__psGuard=1;
-      const back=LAST_ROUTE||'#/home';
-      try{history.replaceState(null,'',back)}catch(e){}
-      render();
+      try{ paywall(gateTitle('#'+h),'الفصل الأول مجاني بالكامل، وباقي '+(CH.length-1)+' فصل بتفتح بكود الشراء.') }catch(e){}
       window.__psGuard=0;
+      setActive(p[0]); syncCta(p[0]);
+      LAST_ROUTE='#/'+h;
+      window.scrollTo(0,0);
       paySheet();
       return;
     }
@@ -3693,11 +3704,26 @@ let LAST_ROUTE='';
 function lockedRoute(h){
   const p=String(h||'').replace(/^#\/?/,'').split('/');
   const r=p[0]||'home';
-  if(r==='trapdict'||r==='cards'||r==='full'||r==='offer'||r==='papers'||r==='traps')return true;
+  /* full and offer are the sales screens themselves: they have their own free branch */
+  if(r==='trapdict'||r==='cards'||r==='papers'||r==='traps')return true;
   if(r==='exam'&&p[1]==='start')return true;
   if((r==='ch'||r==='lesson'||r==='part')&&p[1])return +p[1]!==FREE_CH;
   if(r==='p'&&p[1]==='q'&&p[2]!=null){const q=Q[QI[p[2]]];return !!q&&+q[1]!==FREE_CH}
   return false;
+}
+function gateTitle(h){
+  const p=String(h||'').replace(/^#\/?/,'').split('/');
+  const r=p[0]||'home', n=p[1];
+  if(r==='ch')return 'الفصل '+n+' في النسخة الكاملة';
+  if(r==='lesson')return 'درس الفصل '+n+' في النسخة الكاملة';
+  if(r==='part')return 'تمرين الفصل '+n+' في النسخة الكاملة';
+  if(r==='trapdict')return 'قاموس الفخاخ في النسخة الكاملة';
+  if(r==='cards')return 'بطاقات الإشارات في النسخة الكاملة';
+  if(r==='papers')return 'الامتحانات الكاملة في النسخة الكاملة';
+  if(r==='traps')return 'كلمات الفخ بالنسب في النسخة الكاملة';
+  if(r==='exam')return 'الامتحان الكامل في النسخة الكاملة';
+  if(r==='p')return 'السؤال ده في النسخة الكاملة';
+  return 'المحتوى ده في النسخة الكاملة';
 }
 window.buySheet=()=>{
   if(isPaid()){sheet('<h2>النسخة الكاملة مفعلة</h2><p class="sub">الجهاز ده مفتوح بالكامل.</p>');return}
@@ -4027,8 +4053,31 @@ function bootApp(){
   try{ lic=window.PIT_ENT_API.init(); }catch(e){ lic=Promise.reject(e); }
   const paid=()=>{ const tier=(window.PIT_ENT&&window.PIT_ENT.tier)||'trial';
     return window.PIT_ENT_API.loadContent(tier).then(c=>{ if(c&&c.core){ hydrate(c.core); bootApp(); return true; } return false; }); };
-  lic.then(res=>{ if(res&&res.core){ hydrate(res.core); bootApp(); return; } return paid().then(ok=>{ if(!ok) return loadFree().then(useD); }).catch(()=>loadFree().then(useD)); })
-     .catch(()=>loadFree().then(useD).catch(fail));
+  /* A device holding a paid token whose paid content did not arrive must never be shown
+     the paid screens over free data. The tier follows what actually loaded, the reason is
+     logged and put on screen, and the customer gets a retry and a way to keep using the app.
+     The stored token is kept, so a retry needs no code. */
+  const paidFailed=err=>{
+    const code=String((err&&err.message)||err||'unknown').slice(0,80);
+    window.PIT_PAID_FAIL=code;
+    try{pitLog('content',err)}catch(e){}
+    try{ if(window.PIT_ENT)window.PIT_ENT.tier='none'; }catch(e){}
+    return loadFree().then(useD).then(()=>{
+      try{
+        sheet('<h2>النسخة الكاملة مش اتفتحت</h2>'
+          +'<p class="sub" style="font-size:15.5px;line-height:26px">الجهاز ده عليه رخصة كاملة، بس المحتوى المدفوع ما وصلش. ممكن يكون النت قطع في النص. الكود بتاعك لسه محفوظ على الجهاز، ومش محتاج تدخله تاني.</p>'
+          +'<button class="btn amb" style="margin-top:16px" onclick="location.reload()">إعادة المحاولة</button>'
+          +'<button class="btn ghost" style="margin-top:8px" onclick="closeSheet()">كمّل بالنسخة المجانية</button>'
+          +'<div style="margin-top:16px;font-size:10.5px;line-height:1.6;color:#9AA3AD;direction:ltr;unicode-bidi:isolate;word-break:break-all">content · '+esc(code)+'</div>');
+      }catch(e){}
+    }).catch(fail);
+  };
+  const contentFailed=err=>{
+    const wasPaid=(window.PIT_ENT&&window.PIT_ENT.tier)==='full';
+    return wasPaid?paidFailed(err):loadFree().then(useD).catch(fail);
+  };
+  lic.then(res=>{ if(res&&res.core){ hydrate(res.core); bootApp(); return; } return paid().then(ok=>{ if(!ok) return loadFree().then(useD); }).catch(err=>contentFailed(err)); })
+     .catch(err=>contentFailed(err));
 })();
 </script>
 <script>
@@ -4340,20 +4389,6 @@ function nextAction(){
   nx=nextChapter();nxs=chStat(nx.c.n);
   return {tag:'فاضل '+(nxs.total-nxs.a)+' سؤال',href:'#/ch/'+nx.c.n,line:'كمل الفصل '+nx.c.n};
 }
-function homeLine(){
-  var app=$('#app');if(!app)return;
-  var a;try{a=nextAction()}catch(e){return}
-  if(!a)return;
-  var act=(a.href==='javascript:void(0)');
-  var el=document.createElement(act?'button':'a');
-  if(act)el.type='button';else el.href=a.href;
-  el.className='mi-now';
-  el.innerHTML='<span class="mi-lb">'+esc(a.tag)+'</span><b>'+esc(a.line)+'</b><span class="mi-ar">'+ic('next')+'</span>';
-  if(a.go==='part')el.onclick=function(){miStart('part',a.ch,a.pi,a.n)};
-  var hero=app.querySelector('.hAhero');
-  if(hero&&hero.parentNode===app&&hero.nextSibling)app.insertBefore(el,hero.nextSibling);
-  else app.insertBefore(el,app.firstChild);
-}
 
 /* ---------- screen: weak points ---------- */
 function weakRow(r){
@@ -4495,7 +4530,6 @@ R.home=function(){
        line instead of ending in an ellipsis on the one screen everybody sees */
     var sm=$('#app .hAgrp .hArow .hAtx small');
     if(sm&&sm.textContent.length>30)sm.className='hAw';
-    homeLine();
   }catch(e){}
   return o;
 };
