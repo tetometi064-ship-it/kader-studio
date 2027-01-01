@@ -1424,7 +1424,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v130';
+const APP_VER='pb-v131';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -2773,7 +2773,7 @@ R.exam=(a)=>{
   if(a==='run'&&EX&&EX.running)return exRun();
   if(a==='result'){if(!EX||!EX.done)return R.exam();return exResult()}
   if(a==='start'){startExam();return}
-  TITLE='الامتحان'; bar('الامتحان','نفس قواعد امتحان الوزارة');
+  TITLE='الامتحان'; bar('الامتحان',isPaid()?'نفس قواعد امتحان الوزارة':'تجربة سريعة · 10 عبارات');
   const paid=isPaid();
   const sat=Object.keys(S.papers||{}).length;
   const last=S.exams.slice(-3).reverse();
@@ -3502,8 +3502,10 @@ const TOUR=[
  {r:'#/settings',s:'#tour-listen',t:'الاستماع',b:'تسمع النطق قبل ما تحفظ'},
  {r:'#/exam',s:'#tour-exam',paidS:'#tour-exam-paid',t:'جرّب الامتحان',b:'10 عبارات من الفصل الأول، تصحيح في الآخر، من غير فلوس',
   paidT:'جرّب الامتحان',paidB:'30 عبارة في 20 دقيقة، والنجاح بـ3 أخطاء أو أقل — نفس قواعد الوزارة'},
- {r:'#/exam',s:'#tour-papers',t:'الأوراق',b:'100 ورقة، كل ورقة 30 عبارة بقواعد الوزارة'},
- {r:'#/exam',s:'#tour-smart',t:'الورقة الذكية',b:'نصها من أضعف 5 أبواب عندك، والغلط بيتوزن 4 أضعاف'},
+ {r:'#/exam',s:'#tour-papers',t:'الأوراق',b:'100 ورقة، كل ورقة 30 عبارة بقواعد الوزارة',
+  freeB:'100 ورقة، كل ورقة 30 عبارة بقواعد الوزارة. بتفتح في النسخة الكاملة.'},
+ {r:'#/exam',s:'#tour-smart',t:'الورقة الذكية',b:'نصها من أضعف 5 أبواب عندك، والغلط بيتوزن 4 أضعاف',
+  freeB:'نصها من أضعف 5 أبواب عندك، والغلط بيتوزن 4 أضعاف. بتفتح في النسخة الكاملة.'},
  {r:'#/exam',s:'#tabs',t:'التنقّل تحت',b:'أربع تابات ثابتة: الرئيسية، القاموس، الامتحان، الإعدادات'},
  {r:'#/settings',s:'#tour-full',t:'الإعدادات',b:'اللغة والهدف اليومي والاستماع، ومنها تفعّل النسخة الكاملة'},
 ];
@@ -3512,12 +3514,13 @@ let TRN=null;
    its element instead of skipping it, so the count always matches what is shown */
 window.tourStart=()=>{S.tour=1;save();closeSheet();TRN=0;tourShow()};
 window.tourNext=()=>{if(TRN==null)return;TRN++;tourShow()};
-window.tourEnd=()=>{TRN=null;['tscrim','thole','ttip'].forEach(id=>{const e=$('#'+id);if(e)e.remove()})};
+window.tourEnd=()=>{TRN=null;['tscrim','thole','ttip'].forEach(id=>{const e=$('#'+id);if(e)e.remove()});
+  if(location.hash!=='#/home')location.hash='#/home'};
 function tourShow(){
   if(TRN==null)return;
   if(TRN>=TOUR.length)return tourEnd();
   const st=TOUR[TRN], want=st.r||'#/home', paid=isPaid(), sel=(paid&&st.paidS)||st.s;
-  const view={t:(paid&&st.paidT)||st.t,b:(paid&&st.paidB)||st.b};
+  const view={t:(paid&&st.paidT)||(!paid&&st.freeT)||st.t,b:(paid&&st.paidB)||(!paid&&st.freeB)||st.b};
   if(location.hash!==want)location.hash=want;
   let n=0;
   (function waitEl(){
