@@ -1374,6 +1374,11 @@ window.PIT_ENT_CFG={"api":"https://patente-licence.patente-1lles.workers.dev","p
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* a Latin run inside an Arabic sentence is isolated, so the bidi algorithm cannot
+   flip it against the Arabic around it (a parenthetical used to come out reversed) */
+const bdiLat=s=>String(s==null?'':s)
+  .split(/([A-Za-z\u00c0-\u00ff][A-Za-z\u00c0-\u00ff'’.\- ]*[A-Za-z\u00c0-\u00ff]|[A-Za-z\u00c0-\u00ff])/g)
+  .map(x=>/[A-Za-z\u00c0-\u00ff]/.test(x)?'<bdi dir="ltr">'+esc(x)+'</bdi>':esc(x)).join('');
 let Q=[], CH=[], CHM={}, BY={}, QI={}, DICT=[], TRD=[], IMGS=[], IDX=[], AU={}, REP={}, GLS=[];
 let _imgP=null;
 const IMG_PH=i=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" data-i="'+i+'"></svg>');
@@ -1437,7 +1442,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v171';
+const APP_VER='pb-v172';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3105,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -1816,6 +1821,7 @@ function bar(title,sub,back,noPill){
     ${(noPill||isPaid())?'':`<a class="pill" href="#/full" aria-label="النسخة الكاملة" style="padding:0 9px">${ic('lock')}</a>`}`;
 }
 function sheet(html,full,noX){
+  if(window.__tourOn){try{tourKill()}catch(e){}}   /* opening a sheet ends the tour */
   const body=(!noX&&String(html).indexOf('closeSheet()')<0)
     ? `<div style="display:flex;justify-content:flex-start;margin-bottom:8px"><button class="icobtn" onclick="closeSheet()" aria-label="قفل">${ic('x')}</button></div>`+html
     : html;
@@ -1905,6 +1911,11 @@ function render(){
       return;
     }
     $('#stick').innerHTML='';
+    if(!R[p[0]]&&p[0]){
+      /* a wrong link is not the home screen: say so and fix the address bar */
+      try{history.replaceState(null,'','#/home')}catch(e){}
+      try{toast('اللينك ده مش موجود — رجعناك للرئيسية')}catch(e){}
+    }
     const fn=R[p[0]]||R.home; fn(p[1],p[2],p[3]);
     setActive(p[0]); syncCta(p[0]);
     LAST_ROUTE='#/'+h;
@@ -2183,7 +2194,7 @@ R.lesson=(n)=>{
   if(!hasTeach(c.n))return comingSoon(c.n,'lesson');
   if(lockedCh(c.n))return paywall('الدرس ده في النسخة الكاملة',esc(c.ar),'شرح مصري كامل للفصل '+c.n);
   const t=DATA.teach[String(c.n)]||{};
-  TITLE='الدرس'; bar('الدرس بالمصري',c.ar,true);
+  TITLE='الدرس'; bar('الدرس بالمصري',c.short||c.ar,true);
   const blocks=[];
   if(t.one_line)blocks.push({h:'الفكرة في سطر',b:`<p>${esc(t.one_line)}</p>`});
   (t.rules||[]).forEach(r=>blocks.push({h:r.h,b:`<p>${esc(r.ar)}</p>`}));
@@ -2408,8 +2419,8 @@ function explainFor(q){
 function explainHTML(q){
   const x=explainFor(q);
   const rows=[];
-  for(const p of x.ph)rows.push(`<div class="exp-r"><b>${esc(p.it)}</b><span>${esc(p.ar)}${p.why?' — '+esc(p.why):''}</span></div>`);
-  for(const w of x.terms)rows.push(`<div class="exp-r"><b>${esc(w.it)}</b><span>${esc(w.ar)}</span></div>`);
+  for(const p of x.ph)rows.push(`<div class="exp-r"><b>${esc(p.it)}</b><span>${bdiLat(p.ar)}${p.why?' — '+bdiLat(p.why):''}</span></div>`);
+  for(const w of x.terms)rows.push(`<div class="exp-r"><b>${esc(w.it)}</b><span>${bdiLat(w.ar)}</span></div>`);
   return `<div class="expwhy">جواب العبارة دي <b>${q[2]?'VERO':'FALSO'}</b> — ${q[2]?'صياغتها مظبوطة زي ما هي.':'فيها حاجة في صياغتها مخلياها غلط.'}</div>
     ${rows.length?`<div class="exp-k">كلمات بتحكم في الإجابة</div>${rows.join('')}`:''}
     ${x.rule?`<div class="exp-k">القاعدة اللي بتغطي العبارة</div><div class="exp-rule"><b>${esc(x.rule.h)}</b><br>${esc(x.rule.ar)}</div>`:''}
@@ -2641,7 +2652,7 @@ function prRender(){
     <div class="qbar"><i style="width:${Math.round((PR.i+(answered?1:0))/total*100)}%"></i></div>
     <div class="qdots">
       ${total>7?dots.map((x,k)=>{const gi=start+k;
-        return `<button class="qdot ${gi===PR.i?'cur':''} ${PR.ans[gi]!==undefined?'done':''}" onclick="prGo(${gi})">${gi+1}</button>`}).join(''):''}
+        return `<button class="qdot ${gi===PR.i?'cur':''} ${PR.ans[gi]!==undefined?'done':''} ${(gi!==PR.i&&PR.ans[gi]===undefined)?'skip':''}" onclick="prGo(${gi})">${gi+1}</button>`}).join(''):''}
       <button class="qgrid" onclick="prMap()">${ic('grid')}</button>
     </div>
 
@@ -2674,7 +2685,7 @@ function prRender(){
     <div class="qhint">اضغط على أي كلمة إيطالية لترى معناها</div>
   </div>`;
   try{stopSay()}catch(e){}
-  $('#stick').innerHTML=`<div class="sticky"><button class="btn amb qnextb" onclick="prNext()">${PR.i+1>=total?'النتيجة':'التالي'} ${ic('next')}</button></div>`;
+  $('#stick').innerHTML=`<div class="sticky"><button class="btn amb qnextb${(!PR.opt.exam&&!answered)?' dim':''}" onclick="prNext()">${PR.i+1>=total?'النتيجة':'التالي'} ${ic('next')}</button></div>`;
   clearInterval(window._qzt);
   if(PR.opt.timed){window._qzt=setInterval(()=>{
     const e=$('#qztm'); if(!e||!PR){clearInterval(window._qzt);return}
@@ -2687,7 +2698,7 @@ window.prMap=()=>{
   sheet(`<h2>خريطة الأسئلة</h2>
     <div class="sub" style="font-size:15.5px">${PR.ans.filter(v=>v!==undefined).length} من ${PR.ids.length} متجاوب</div>
     <div class="tiles" style="margin-top:14px">${PR.ids.map((x,k)=>
-      `<button class="tile ${PR.ans[k]!==undefined?'ans':''} ${k===PR.i?'cur':''}" onclick="closeSheet();prGo(${k})">${k+1}</button>`).join('')}</div>`);
+      `<button class="tile ${PR.ans[k]!==undefined?'ans':''} ${PR.ans[k]===undefined?'skip':''} ${k===PR.i?'cur':''}" onclick="closeSheet();prGo(${k})">${k+1}</button>`).join('')}</div>`);
 };
 window.prHelp=()=>{
   sheet(`<div style="display:flex;align-items:center;gap:10px"><b style="font-size:19px;flex:1">إزاي تحل السؤال</b>
@@ -2720,6 +2731,10 @@ window.prAns=(v)=>{
   if(S.listen&&PR.ans[PR.i]!==undefined)sayQ(q,'ar');
 };
 window.prNext=()=>{
+  if(!PR)return;
+  /* an unanswered question is not a finished one: practice waits for an answer,
+     the exam lets you skip but the skip is marked (dots, map and the result) */
+  if(!PR.opt.exam&&PR.ans[PR.i]===undefined){toast('اختار Vero أو Falso الأول');return}
   PR.i++;
   if(PR.i>=PR.ids.length)return prEnd();
   PR.tr=false; prRender();
@@ -2734,6 +2749,7 @@ function prEnd(){
      a skipped question used to vanish, so a 10-statement trial could end at «4 من 9»
      or even «1 من 1» = 100% */
   const t=PR.ids.length, pct=t?Math.round(PR.right/t*100):0;
+  const skipped=PR.ids.filter((x,k)=>PR.ans[k]===undefined).length;
   let next='';
   if(PR.opt.preview){
     TITLE='نتيجة التجربة'; bar('نتيجة التجربة','10 عبارات',true);
@@ -2742,6 +2758,7 @@ function prEnd(){
       ${gauge(pct)}
       <h2 style="margin-top:10px">${PR.right} من ${t}</h2>
       <div class="sub">ده تمرين مصغر، مش نتيجة رسمية. الامتحان الحقيقي 30 عبارة والنجاح بـ3 أخطاء أو أقل.</div>
+      ${skipped?`<div class="sub" style="margin-top:6px;color:var(--amber)">سبت ${skipped} سؤال من غير إجابة.</div>`:''}
       <div style="margin-top:16px">
         ${isPaid()?`<a class="btn amb" href="#/exam">ابدأ الامتحان الكامل · 30 عبارة</a>`
                   :`<a class="btn amb" href="#/full">افتح الامتحان الكامل · ${PRICE} يورو</a>`}
@@ -3031,13 +3048,14 @@ function exResult(){
   TITLE='النتيجة'; bar('النتيجة',EX.paper?('ورقة '+EX.paper):'محاكاة الامتحان',true);
   const ok=EX.err<=3;
   EX.tab=EX.tab||'all';
+  const skipped=EX.ids.filter((id,k)=>EX.ans[k]===undefined).length;
   const rows=EX.ids.map((id,k)=>({id,k,ok:EX.ans[k]===Q[id][2]}));
   const show=EX.tab==='wrong'?rows.filter(r=>!r.ok):EX.tab==='right'?rows.filter(r=>r.ok):rows;
   $('#app').innerHTML=`
   <div class="hero ${ok?'ok':'no'}">
     <div class="big">${ok?'PROMOSSO':'RESPINTO'}</div>
     <div class="gloss">يعني ${ok?'ناجح':'راسب'}</div>
-    <div class="meta">جبت ${EX.ids.length-EX.err} من ${EX.ids.length} · غلطاتك: ${EX.err}، والمسموح لحد 3<br>الوقت اللي خدته: ${fmt(EX.used)} من 20:00</div>
+    <div class="meta">جبت ${EX.ids.length-EX.err} من ${EX.ids.length} · غلطاتك: ${EX.err}، والمسموح لحد 3${skipped?` · سبت ${skipped} من غير إجابة`:''}<br>الوقت اللي خدته: ${fmt(EX.used)} من 20:00</div>
   </div>
   <div class="grid2" style="margin-top:14px">
     <a class="btn pri" href="#/exam/review" onclick="EX.tab='wrong';setTimeout(()=>{location.hash='#/exam/result'},0);return false">${ic('refresh')}راجع غلطاتك</a>
@@ -3112,21 +3130,20 @@ R.gloss=(n)=>{
     <div class="sub" style="margin-top:4px">${line}${chLocked?` <b style="color:var(--amber)">${chLocked.toLocaleString('en')} كلمة مقفولة — دوس على أي واحدة تفتحها مع النسخة الكاملة.</b>`:''} الرقم تحت كل كلمة هو كام مرة جت في بنك الوزارة.</div></div>
   <div class="gbar" id="tour-dict">
     <input type="text" id="gs" placeholder="ابحث بالعربي أو الإيطالي" oninput="glRender()" style="margin-top:0">
-    <div class="chfilters" style="margin-top:8px">
+    <div class="chfilters" style="margin-top:8px;flex-wrap:wrap">
       <button class="pillbtn ${kind==='all'?'on':''}" onclick="glKind('all')">كل الكلمات</button>
       <button class="pillbtn ${kind==='trap'?'on':''}" onclick="glKind('trap')">كلمات الفخ${paid?'':' '+ic('lock')}</button>
-      <span class="sep"></span>
       <button class="pillbtn srt ${window._gls==='az'?'':'on'}" onclick="glSort('freq')">الأكثر تكرارا</button>
       <button class="pillbtn srt ${window._gls==='az'?'on':''}" onclick="glSort('az')">أبجدي</button>
     </div>
-    ${kind==='trap'?'':`<div class="chfilters" style="margin-top:8px">
+    ${kind==='trap'?'':`<div class="chfilters" id="chfrow" style="margin-top:8px">
       <button class="pillbtn ${(kind==='all'&&all)?'on':''}" onclick="glCh(-1)">كل الأبواب</button>
       ${CH.map(c=>`<button class="pillbtn ${(kind==='all'&&!all&&+c.n===ch)?'on':''}" onclick="glCh(${+c.n})">${c.n}${glCan(c.n)?'':ic('lock')}</button>`).join('')}
       <button class="pillbtn ${(kind==='all'&&ch===0)?'on':''}" onclick="glCh(0)">عامة</button>
     </div>`}
   </div>
   <div class="rows" style="margin-top:10px"><div class="wlist" id="gl"></div></div>
-  ${paid?'':`<div class="card" style="margin-top:14px;border:1px solid var(--amber)">
+  ${paid?'':`<div class="card" id="glUp" style="margin-top:14px;border:1px solid var(--amber)">
     <div style="display:flex;align-items:center;gap:10px">${ic('trophy')}<b style="font-size:16px">${(PROD.dict-chapterWords(FREE_CH)-chapterWords(0)).toLocaleString('en-US')} كلمة في ${PROD.chapters-1} باب تاني</b></div>
     <div class="sub" style="font-size:15.5px;line-height:26px;margin-top:8px">الباب الأول مجاني بالكامل، وكلمات كل باب بتفتح مع الباب بتاعها في النسخة الكاملة.</div>
     <a class="btn amb" style="margin-top:12px" href="#/full">${PRICE?'شوف النسخة الكاملة · '+PRICE+' يورو':'شوف النسخة الكاملة'}</a></div>`}`;
@@ -3170,18 +3187,30 @@ window.glRender=(more)=>{
     if(note.toLowerCase()===String(g.it).toLowerCase())note='';
     return `<div class="wrow">
     <span class="colit"><span class="it">${esc(g.it)}</span><span class="wf"><b>${g.f||0}</b> مرة</span></span>
-    <span class="ar">${esc(ar)}${note?`<small class="note">${esc(note)}</small>`:''}${ch===-1?`<small class="note">${chi[i]?('الباب '+chi[i]):'عامة'}</small>`:''}</span>
+    <span class="ar">${bdiLat(ar)}${note?`<small class="note">${bdiLat(note)}</small>`:''}${ch===-1?`<small class="note">${chi[i]?('الباب '+chi[i]):'عامة'}</small>`:''}</span>
     <button class="icobtn" data-say="${esc(g.it)}" data-lang="it" aria-label="اسمع">${ic('speaker')}</button></div>`}).join('')
-    ||'<div class="empty">مفيش كلمة بالبحث ده</div>';
-  if(!list.length&&q&&ch!==-1){
-    $('#gl').insertAdjacentHTML('beforeend', isPaid()
-      ? `<button class="btn ghost" style="margin:14px 0" onclick="glCh(-1)">دور في كل الأبواب</button>`
-      : `<button class="btn ghost" style="margin:14px 0" onclick="glCh(-1)">دور في كل الأبواب</button>
-         <button class="btn amb" style="margin:0 0 14px" onclick="paySheet()">مفيش كلمة مفتوحة بالبحث ده · ${glLockCount().toLocaleString('en')} كلمة مقفولة تفتح مع النسخة الكاملة</button>`);
+    ||'';
+  if(!list.length){
+    /* one empty state with one way out: the screen used to stack the empty card, a
+       locked-word pitch and the whole-dictionary upsell on top of each other */
+    $('#gl').innerHTML=`<div class="empty2"><div class="ic">${ic('search')}</div>
+      <b>مفيش كلمة بالبحث ده</b>
+      <div class="sub">${q?('«'+esc(q)+'» مش في '+(ch===-1?'القاموس':('كلمات الباب '+ch))+'.'):'مفيش كلمات في القسم ده.'}</div>
+      ${(q&&ch!==-1)?`<button class="btn ghost" style="margin-top:12px" onclick="glCh(-1)">دور في كل الأبواب</button>`:''}
+      ${(!isPaid()&&q)?`<div class="sub" style="margin-top:10px">${glLockCount().toLocaleString('en')} كلمة مقفولة تفتح مع النسخة الكاملة.</div>`:''}
+    </div>`;
   }
   if(gtotal>list.length)$('#gl').insertAdjacentHTML('beforeend',
     `<button class="btn ghost" style="margin:14px 0" onclick="glRender(true)">${Math.min(400,gtotal-list.length)} كلمة كمان · فاضل ${gtotal-list.length} من ${gtotal}</button>`);
+  const up=$('#glUp'); if(up)up.style.display=q?'none':'';
+  glRowHint();
 };
+function glRowHint(){
+  const row=$('#chfrow'), old=$('#chfh'); if(old)old.remove();
+  if(!row)return;
+  if(row.scrollWidth-row.clientWidth>8)
+    row.insertAdjacentHTML('afterend',`<div class="chfhint" id="chfh">${ic('next')}الأبواب كلها في الصف ده — اسحبه يمين وشمال</div>`);
+}
 const glRefresh=()=>{const c=window._glch;R.gloss(c===undefined||c===null?undefined:c)};
 window.glSort=k=>{window._gls=k;window._glp=400;glRefresh()};
 window.glKind=k=>{
@@ -3358,7 +3387,7 @@ R.settings=()=>{
       <div class="t"><b>Patente B</b><small>${paid?('النسخة الكاملة مفعلة على الجهاز ده'+(keyMask?(' · كود ينتهي بـ '+keyMask):'')):'الفصل الأول بس. الباقي بيتفتح بكود شراء واحد.'}</small></div>
       <span class="chip ${paid?'ok':'red'}">${paid?'مفعلة':'مقفولة'}</span></div>
     <button class="btn out" style="margin-top:12px" onclick="restorePurchase()">استرجاع المشتريات</button>
-    ${paid?'':`<button class="btn amb" style="margin-top:8px" onclick="buySheet()">افتح النسخة الكاملة · ${PRICE}€</button>
+    ${paid?'':`<button class="btn amb" style="margin-top:8px" onclick="buySheet()">افتح النسخة الكاملة · ${PRICE} يورو</button>
     <button class="btn out" style="margin-top:8px" onclick="keySheet()">عندي كود شراء</button>`}
   </div>
 
@@ -3403,12 +3432,21 @@ window.restorePurchase=()=>{
 window.setOpt=(k,v)=>{S[k]=v;save();R.settings()};
 window.backup=()=>{
   const blob=new Blob([JSON.stringify(S)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='patente-B-progress.json';a.click();
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='patente-B-progress.json';
+  a.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(a);a.click();
+  setTimeout(()=>{try{URL.revokeObjectURL(a.href);a.remove()}catch(e){}},4000);
+  toast('نزلت الملف — هتلاقيه في التنزيلات');
 };
 window.restore=()=>{
-  const inp=document.createElement('input');inp.type='file';inp.accept='.json';
-  inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();
-    r.onload=()=>{try{S=Object.assign(S,JSON.parse(r.result));delete S.paid;save();R.settings()}catch(e){alert('الملف مش سليم')}};r.readAsText(f)};
+  /* the picker only opens on an input that is in the document: a detached one did nothing */
+  const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
+  inp.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+  document.body.appendChild(inp);
+  const done=()=>{try{inp.remove()}catch(e){}};
+  inp.onchange=()=>{const f=inp.files[0];if(!f)return done();const r=new FileReader();
+    r.onload=()=>{try{S=Object.assign(S,JSON.parse(r.result));delete S.paid;save();R.settings();toast('رجعت النسخة')}catch(e){toast('الملف مش سليم')}done()};
+    r.readAsText(f)};
+  inp.addEventListener('cancel',done);
   inp.click();
 };
 window.resetAll=()=>{sheet('<h2>تمسح كل تقدمك؟</h2><p class="sub" style="font-size:15.5px;line-height:26px">هيتشال كل حاجة: إجاباتك، أخطاؤك، إحصائياتك، ونتايج الامتحانات والأوراق. مش بنقدر نرجعها.</p><div class="grid2" style="margin-top:16px"><button class="btn pri" onclick="closeSheet()">لا، رجعني</button><button class="btn out" style="color:var(--red)" onclick="closeSheet();resetDo()">امسح كل حاجة</button></div>')};
@@ -3457,11 +3495,11 @@ R.full=()=>{
   <div class="card lockcard">
     <div class="lockicon">${ic('trophy')}</div>
     <h2>النسخة الكاملة تفتح كل حاجة</h2>
-    <div class="sub" style="margin-top:6px;font-size:15.5px">Patente IT · دفعة واحدة، مش اشتراك شهري. الفصل الأول مجاني بالكامل عشان تجرب قبل ما تدفع.</div>
+    <div class="sub" style="margin-top:6px;font-size:15.5px"><bdi>Patente IT</bdi> · دفعة واحدة، مش اشتراك شهري. الفصل الأول مجاني بالكامل عشان تجرب قبل ما تدفع.</div>
     <div class="rows" style="margin-top:16px;text-align:right;border-radius:12px">
       ${gets.map(([i2,t])=>`<div class="rw" style="min-height:46px"><span class="ic">${ic(i2)}</span><span class="tx"><b style="font-size:15.5px">${t}</b></span><span class="ic" style="color:var(--ok)">${ic('check')}</span></div>`).join('')}
     </div>
-    <div class="pricebox"><span class="pnum">${PRICE?PRICE+' €':'—'}</span>
+    <div class="pricebox"><span class="pnum" dir="ltr">${PRICE?PRICE+' €':'—'}</span>
       <span class="plab">${PRICE?'دفعة واحدة، مدى الحياة':'السعر بيتحدد قريبا'}</span></div>
     <button class="btn amb" style="margin-top:10px" onclick="buySheet()">${PRICE?'اشتر النسخة الكاملة · '+PRICE+' يورو':'الدفع لسه مش متاح'}</button>
     <div class="foot" style="margin-top:8px">الدفع لسه مش متاح — بيتفتح أول ما يبقى جاهز.</div>
@@ -3522,7 +3560,7 @@ R.video=(n)=>{
       <a class="btn ghost" style="margin-top:14px" href="#/ch/${n}">اقرأ الدرس وأسئلة الفصل</a>`;
 };
 R.licence=()=>{
-  TITLE='صفحة الرخصة'; bar('صفحة الرخصة','سبع خطوات من الطبي للعملي');
+  TITLE='صفحة الرخصة'; bar('صفحة الرخصة','7 خطوات من الطبي للعملي');
   const steps=[
     ['الشهادة الطبية','certificato medico',
      'من طبيب معتمد، وبتفضل صالحة سنة. دي أول حاجة بتطلبها قبل أي خطوة تانية.',
@@ -3607,11 +3645,13 @@ let TRN=null;
    its element instead of skipping it, so the count always matches what is shown */
 window.tourStart=()=>{S.tour=1;save();closeSheet();TRN=0;tourShow()};
 window.tourNext=()=>{if(TRN==null)return;TRN++;tourShow()};
-window.tourEnd=()=>{TRN=null;['tscrim','thole','ttip'].forEach(id=>{const e=$('#'+id);if(e)e.remove()});
+window.tourKill=()=>{TRN=null;window.__tourOn=false;['tscrim','thole','ttip'].forEach(id=>{const e=$('#'+id);if(e)e.remove()})};
+window.tourEnd=()=>{tourKill();
   if(location.hash!=='#/home')location.hash='#/home'};
 function tourShow(){
-  if(TRN==null)return;
+  if(TRN==null){window.__tourOn=false;return}
   if(TRN>=TOUR.length)return tourEnd();
+  window.__tourOn=true;
   const st=TOUR[TRN], want=st.r||'#/home', paid=isPaid(), sel=(paid&&st.paidS)||st.s;
   const view={t:(paid&&st.paidT)||(!paid&&st.freeT)||st.t,b:(paid&&st.paidB)||(!paid&&st.freeB)||st.b};
   if(location.hash!==want)location.hash=want;
@@ -3625,6 +3665,7 @@ function tourShow(){
 }
 function tourPaint(el,st){
   if(TRN==null)return;
+  closeSheet();   /* the tour never sits on top of a sheet: one overlay at a time */
   if(!$('#tscrim'))document.body.insertAdjacentHTML('beforeend',
     '<div id="tscrim" class="tour-scrim" onclick="tourNext()"></div><div id="thole" class="tour-hole"></div><div id="ttip" class="tour-tip"></div>');
   const tip=$('#ttip'), hole=$('#thole');
@@ -3633,14 +3674,20 @@ function tourPaint(el,st){
     <div class="row"><button class="btn amb" onclick="tourNext()">${TRN+1>=TOUR.length?'يلا نذاكر':'التالي'}</button>
     <button class="btn out" onclick="tourEnd()">تخطي</button></div>`;
   if(el){
+    /* bring the step's target into view first: the card is placed against what is on
+       screen, so a target below the fold used to leave the card hanging off the bottom */
+    try{if(el.scrollIntoView)el.scrollIntoView({block:'center',behavior:'auto'})}catch(e){}
     const r=el.getBoundingClientRect();
     hole.style.cssText=`position:fixed;left:${Math.max(6,r.left-6)}px;top:${Math.max(6,r.top-6)}px;width:${Math.min(innerWidth-12,r.width+12)}px;height:${r.height+12}px;border-radius:16px;box-shadow:0 0 0 9999px rgba(16,24,40,.66);z-index:71;pointer-events:none;border:2px solid var(--amber)`;
     const h=tip.offsetHeight||210;
-    let top=r.bottom+14; if(top+h>innerHeight-10)top=Math.max(10,r.top-h-14);
+    const maxTop=Math.max(8,innerHeight-h-8);
+    let top=r.bottom+14;
+    if(top>maxTop)top=Math.min(maxTop,Math.max(8,r.top-h-14));
     tip.style.top=top+'px';
   }else{
     hole.style.cssText='display:none';
-    tip.style.top='38%';
+    const h=tip.offsetHeight||210;
+    tip.style.top=Math.max(8,Math.min(innerHeight-h-8,(innerHeight-h)/2))+'px';
   }
 }
 function isInstalled(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||window.PIT_NATIVE===true||/\bwv\b/.test(navigator.userAgent)}catch(e){return false}}
@@ -3686,6 +3733,8 @@ window.bigPic=i=>sheet(`<img src="${IMG(i)}" alt="" style="width:100%;border-rad
 window.explain=n=>{
   const i=QI[n]; if(i===undefined)return;
   const q=Q[i];
+  /* no voice on this device means no dead button: the sheet offers the written lesson instead */
+  const arOK=!!(canSpeak&&SP.ar), itOK=!!(canSpeak&&SP.it);
   sheet(`<div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
       <b style="font-size:19px;flex:1">اشرحلي</b>
       <button class="icobtn" onclick="closeSheet()">${ic('x')}</button></div>
@@ -3694,12 +3743,13 @@ window.explain=n=>{
       <div class="qstmt stmt" style="padding-right:0;font-size:17px;line-height:28px" data-sent="${esc(q[4])}">${stmtHTML(q[4])}</div>
       <div class="sub" style="margin-top:8px;font-size:15.5px;line-height:26px">${esc(q[5])}</div></div>
     <div class="expcard" style="margin-top:12px"><div class="h"><b>الشرح</b></div>${explainHTML(q)}</div>
-    <div class="grid2" style="margin-top:14px">
-      <button class="btn out" data-sayid="${q[0]}" data-say="${esc(q[4])}" data-lang="it">${ic('speaker')}اسمع الإيطالي</button>
-      <button class="btn out" data-sayid="${q[0]}" data-say="${esc(q[5])}" data-lang="ar">${ic('speaker')}اسمع الترجمة</button>
-    </div>
-    <button class="btn out" style="margin-top:10px;width:100%" data-sayid="${q[0]}" data-aud="ex" data-say="${esc(explainText(q))}" data-lang="ar">${ic('speaker')}اسمع الشرح بالمصري</button>
-    <div class="sub" style="margin-top:10px;font-size:14.5px">${(canSpeak&&SP.ar)?'لو الصوت العربي مش شغال عندك، الشرح كله مكتوب فوق':'الشرح كله مكتوب فوق — الصوت العربي مش متاح على الجهاز ده'}</div>
+    ${(arOK||itOK)?`<div class="grid2" style="margin-top:14px">
+      ${itOK?`<button class="btn out" data-sayid="${q[0]}" data-say="${esc(q[4])}" data-lang="it">${ic('speaker')}اسمع الإيطالي</button>`:''}
+      ${arOK?`<button class="btn out" data-sayid="${q[0]}" data-say="${esc(q[5])}" data-lang="ar">${ic('speaker')}اسمع الترجمة</button>`:''}
+    </div>`:''}
+    ${arOK?`<button class="btn out" style="margin-top:10px;width:100%" data-sayid="${q[0]}" data-aud="ex" data-say="${esc(explainText(q))}" data-lang="ar">${ic('speaker')}اسمع الشرح بالمصري</button>`
+      :`<a class="btn out" style="margin-top:10px;width:100%" href="#/lesson/${q[1]}" onclick="closeSheet()">${ic('book')}الشرح كامل مكتوب في درس الفصل</a>`}
+    <div class="sub" style="margin-top:10px;font-size:14.5px">${arOK?'لو الصوت العربي مش شغال عندك، الشرح كله مكتوب فوق':'الجهاز ده مفيهوش صوت عربي — الشرح مكتوب فوق، ودرس الفصل فيه الشرح كامل'}</div>
     <a class="btn ghost" style="margin-top:10px" href="#/lesson/${q[1]}" onclick="closeSheet()">الدرس كامل · الفصل ${q[1]}</a>`);
 };
 
@@ -3747,13 +3797,13 @@ window.paySheet=()=>{
    +'<div class="ps-head"><div class="ps-logo">'+markSVG('mkPay')+'</div>'
    +'<h1>افتح الرخصة الإيطالية<br>كاملة</h1><div class="ps-prod">Patente B</div></div>'
    +'<div class="ps-list">'+lines.map(t=>'<div class="ps-row">'+ck+'<span>'+t+'</span></div>').join('')+'</div>'
-   +'<div class="ps-bank">بنك وزارة النقل الرسمي — إصدار 2025، محدث 2026</div>'
+   +'<div class="ps-bank">بنك وزارة النقل الرسمي — إصدار 2025، محدث سبتمبر 2026</div>'
    +'<div class="ps-price"><div class="ps-pinfo"><div class="ps-name">'+PAY.name+'</div><div class="ps-sub">'+PAY.sub+'</div></div>'
-   +'<div class="ps-money"><div class="ps-now">'+PAY.now+'€</div>'
-   +'<div class="ps-cut"><span class="ps-badge">-'+off+'%</span><span class="ps-was">'+PAY.was+'€</span></div></div></div>'
+   +'<div class="ps-money"><div class="ps-now">'+PAY.now+' يورو</div>'
+   +'<div class="ps-cut"><span class="ps-badge">-'+off+'%</span><span class="ps-was">'+PAY.was+' يورو</span></div></div></div>'
    +'<div class="ps-note">بتدفع مرة واحدة، والتحديثات الجاية ببلاش.</div>'
    +'<div class="ps-bar"><div class="ps-next" id="ps-next"></div>'
-   +'<button class="ps-cta" onclick="payGo()">اشتر النسخة الكاملة — '+PAY.now+'€</button>'
+   +'<button class="ps-cta" onclick="payGo()">اشتر النسخة الكاملة — '+PAY.now+' يورو</button>'
    +'<div class="ps-trust">'+PAY_TRUST+'</div></div>';
   document.body.appendChild(el);
   document.documentElement.style.overflow='hidden';
@@ -4199,6 +4249,24 @@ function bootApp(){
 .mi-wk .tx small{display:block;font-size:14.5px;color:var(--mu);line-height:22px}
 .hAtx small.hAw{white-space:normal;overflow:visible;text-overflow:clip}
 .hAgrp{display:grid;grid-auto-rows:1fr}
+
+/* ================= v172 · screen fixes =================
+   Tap targets are 44px, the bar title no longer clips its Arabic descenders,
+   the tour card always fits the viewport, and the filter strips say when there
+   is more to the side. */
+.bar .ttl{overflow:visible;text-overflow:clip;line-height:34px}
+.bar .barsub{line-height:16px;margin-top:0}
+.icobtn{width:44px;height:44px}
+.pill{height:44px;min-width:44px;justify-content:center;padding:0 10px}
+.qback,.qhelp{width:44px;height:44px}
+.qhelp svg{width:20px;height:20px}
+.sec a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+.tour-tip{max-height:calc(100vh - 16px);overflow:auto;-webkit-overflow-scrolling:touch}
+.btn.qnextb.dim{opacity:.55}
+.qdot.skip,.tile.skip{border-style:dashed;border-color:var(--amber);color:var(--amber)}
+.chfhint{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mu);margin:3px 2px 0}
+.chfhint svg{width:14px;height:14px;flex:none}
+.chfilters{-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 </style>
 <script>
 /* ================= v144 · study intelligence =================
