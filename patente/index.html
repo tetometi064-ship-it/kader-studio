@@ -1429,7 +1429,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v145';
+const APP_VER='pb-v146';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -4379,10 +4379,9 @@ R.weak=function(){
       +'<div class="lockicon" style="background:var(--sur2);color:var(--pri)">'+ic('chart')+'</div>'
       +'<h2>لسه مفيش حاجة أقولها بجد</h2>'
       +'<div class="sub" style="margin-top:8px;font-size:15.5px;line-height:26px">'+why+'</div>'
-      +'<div class="grid2" style="margin-top:16px">'
-      +'<a class="btn amb" href="#/ch/1">خد 10 أسئلة من الفصل الأول</a>'
-      +'<a class="btn out" href="#/quiz">اختبر نفسك</a>'
-      +'</div></div>';
+      +'<a class="btn amb" style="margin-top:16px" href="#/ch/1">خد 10 أسئلة من الفصل الأول</a>'
+      +'<a class="btn out" style="margin-top:10px" href="#/quiz">اختبر نفسك</a>'
+      +'</div>';
     $('#stick').innerHTML='';
     return;
   }
@@ -4448,7 +4447,7 @@ R.plan=function(){
   var rem=un.length-seen;
   var mins=Math.round(goal*MI.secPerQ/60);
   var html='<div class="stat3">'
-    +'<div class="c"><b>'+done+' من '+goal+'</b><small>هدف النهارده</small></div>'
+    +'<div class="c"><b>'+goal+'</b><small>هدف النهارده</small></div>'
     +'<div class="c"><b>'+(un.length?Math.round(seen/un.length*100):0)+'%</b><small>خلصته من البنك</small></div>'
     +'<div class="c"><b>'+((dd!=null&&dd>=0)?dd:'—')+'</b><small>'+((dd!=null&&dd>=0)?'يوم على الامتحان':'ميعاد الامتحان')+'</small></div>'
     +'</div>';
@@ -4537,6 +4536,7 @@ R.settings=function(){
 };
 })();
 </script>
+
 
 
 </body>
