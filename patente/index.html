@@ -1437,7 +1437,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v168';
+const APP_VER='pb-v169';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3105,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -2009,7 +2009,7 @@ R.home=()=>{
   <a class="hAstats" href="${dd==null?'#/settings':'#/stats'}">
     <div class="hAst"><b>${rd}%</b><small>جاهز للامتحان</small></div>
     <div class="hAst"><b>${st.a?st.acc+'%':'—'}</b><small>دقة الإجابات</small></div>
-    <div class="hAst">${dd!=null?`<b>${Math.max(0,dd)}</b><small>أيام على الامتحان</small>`:'<b>حدد</b><small>ميعاد الامتحان</small>'}</div>
+    <div class="hAst">${dd!=null?`<b>${dayAr(Math.max(0,dd))}</b><small>على الامتحان</small>`:'<b>حدد</b><small>ميعاد الامتحان</small>'}</div>
   </a>
   <div class="bankcap">بنك وزارة النقل الرسمي — إصدار 2025، محدث سبتمبر 2026</div>
 
@@ -3881,7 +3881,7 @@ R.hub=()=>{
   const nx=nextChapter(), nxs=chStat(nx.c.n), dd=daysTo(S.examDate);
   const fresh=!st.a&&!S.exams.length;
   const num=n=>Number(n).toLocaleString('en-US');
-  const dateBit=S.examDate?fmtDate(S.examDate)+(dd!=null&&dd>=0?' · فاضل '+dd+' يوم':''):'حدد ميعاد امتحانك';
+  const dateBit=S.examDate?fmtDate(S.examDate)+(dd!=null&&dd>=0?' · فاضل '+dayAr(dd):''):'حدد ميعاد امتحانك';
   $('#app').innerHTML=`
   <div class="card" id="tour-memorize">
     <div style="display:flex;align-items:center;gap:12px">
@@ -4200,6 +4200,7 @@ var MI={minAtt:8,minQ:5,minAll:25,top:4,secPerQ:40,newPartAt:0.6};
 /* ---------- small arabic helpers, same voice as the rest of the app ---------- */
 function swal(n){n=+n;return n===1?'سؤال واحد':n===2?'سؤالين':(n>=3&&n<=10?n+' أسئلة':n+' سؤال')}
 function dayAr(n){n=+n;return n===1?'يوم':n===2?'يومين':(n>=3&&n<=10?n+' أيام':n+' يوم')}
+window.dayAr=dayAr;
 function shortName(s,n){s=String(s||'');n=n||26;if(s.length<=n)return s;
   var c=s.slice(0,n),sp=c.lastIndexOf(' ');return (sp>0?c.slice(0,sp):c).replace(/[،,\s]+$/,'')+'…'}
 function plural(n,one,two,many){return n===1?one:(n===2?two:n+' '+many)}
@@ -4545,7 +4546,7 @@ R.plan=function(){
   var html='<div class="stat3">'
     +'<div class="c"><b>'+goal+'</b><small>هدف النهارده</small></div>'
     +'<div class="c"><b>'+(un.length?Math.round(seen/un.length*100):0)+'%</b><small>خلصته من البنك</small></div>'
-    +'<div class="c"><b>'+((dd!=null&&dd>=0)?dd:'—')+'</b><small>'+((dd!=null&&dd>=0)?'يوم على الامتحان':'ميعاد الامتحان')+'</small></div>'
+    +'<div class="c"><b>'+((dd!=null&&dd>=0)?dayAr(dd):'—')+'</b><small>'+((dd!=null&&dd>=0)?'على الامتحان':'ميعاد الامتحان')+'</small></div>'
     +'</div>';
   html+='<div class="card" style="margin-top:12px">'
     +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">'+(left?('فاضل '+swal(left)):'خلصت هدف النهارده')+'</b></div>'
