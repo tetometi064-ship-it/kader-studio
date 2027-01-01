@@ -97,6 +97,8 @@ main{padding:16px 16px calc(112px + var(--tabh));max-width:1180px;margin:0 auto}
  background:var(--sur);font-size:15px;font-weight:600;color:var(--tx)}
 .pillbtn svg{width:18px;height:18px;color:var(--pri)}
 .pillbtn.on{background:var(--sur2);border-color:var(--pri);color:var(--pri)}
+.pillbtn.srt{background:transparent;border-color:transparent;padding:0 6px}
+.pillbtn.srt.on{background:transparent;border-color:transparent;color:var(--pri);font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:5px;height:29px;padding:0 11px;border-radius:999px;background:var(--sur2);
  color:var(--tx);font-size:14px;font-weight:600;white-space:nowrap}
@@ -1424,7 +1426,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v137';
+const APP_VER='pb-v138';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -1970,7 +1972,7 @@ R.home=()=>{
     <div class="hAst"><b>${st.a?st.acc+'%':'—'}</b><small>دقة الإجابات</small></div>
     <div class="hAst">${dd!=null?`<b>${Math.max(0,dd)}</b><small>أيام على الامتحان</small>`:'<b>حدد</b><small>ميعاد الامتحان</small>'}</div>
   </a>
-  <div class="bankcap">بنك وزارة النقل الرسمي — إصدار 2025، محدث 2026</div>
+  <div class="bankcap">بنك وزارة النقل الرسمي — إصدار 2025، محدث سبتمبر 2026</div>
 
   <a class="hAmem" href="#/hub">
     <div class="hAmemtop"><span class="hAic">${ic('book')}</span>
@@ -3041,8 +3043,8 @@ R.gloss=(n)=>{
       <button class="pillbtn ${kind==='all'?'on':''}" onclick="glKind('all')">كل الكلمات</button>
       <button class="pillbtn ${kind==='trap'?'on':''}" onclick="glKind('trap')">كلمات الفخ${paid?'':' '+ic('lock')}</button>
       <span class="sep"></span>
-      <button class="pillbtn ${window._gls==='az'?'':'on'}" onclick="glSort('freq')">الأكثر تكرارا</button>
-      <button class="pillbtn ${window._gls==='az'?'on':''}" onclick="glSort('az')">أبجدي</button>
+      <button class="pillbtn srt ${window._gls==='az'?'':'on'}" onclick="glSort('freq')">الأكثر تكرارا</button>
+      <button class="pillbtn srt ${window._gls==='az'?'on':''}" onclick="glSort('az')">أبجدي</button>
     </div>
     ${kind==='trap'?'':`<div class="chfilters" style="margin-top:8px">
       ${paid?`<button class="pillbtn ${(kind==='all'&&all)?'on':''}" onclick="glCh(-1)">كل الأبواب</button>`:''}
