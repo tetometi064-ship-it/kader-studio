@@ -2107,7 +2107,7 @@ R.ch=(n)=>{
       <span class="chip">${s.total} سؤال</span>
       <span class="chip">${P.length} جزء</span>
       ${DIST[c.n]?`<span class="chip amber">${DIST[c.n]} سؤال في الامتحان</span>`:`<span class="chip">سؤال واحد في الامتحان</span>`}
-      <span class="chip line">عرفت ${s.c} من ${s.total}</span>
+      <span class="chip line">جاوبت ${s.a} من ${s.total}</span>
     </div>
     <div class="prog" style="margin-top:14px"><i style="width:${s.pct}%"></i></div>
     <div class="grid2" style="margin-top:14px">
@@ -3794,7 +3794,7 @@ R.hub=()=>{
       ${fresh?`<span class="ic" style="width:52px;height:52px;border-radius:16px;background:var(--pri);color:#fff;display:grid;place-items:center;flex:none">${ic('play')}</span>`:gauge(readiness())}
       <div style="flex:1;min-width:0">
         <b style="font-size:16px;display:block">${fresh?'أول خطوة':'كمل من حيث وقفت'}</b>
-        <div class="sub" style="font-size:15.5px;margin-top:4px">${fresh?'الفصل الأول مفتوح بالكامل ومجاني. ابدأ بيه، والباقي بيمشي وراك خطوة بخطوة.':`${esc(nx.c.ar)} · عرفت ${nxs.c} من ${nxs.total}`}</div>
+        <div class="sub" style="font-size:15.5px;margin-top:4px">${fresh?'الفصل الأول مفتوح بالكامل ومجاني. ابدأ بيه، والباقي بيمشي وراك خطوة بخطوة.':`${esc(nx.c.ar)} · جاوبت ${nxs.a} من ${nxs.total}`}</div>
         ${fresh?'':`<div class="chips" style="margin-top:8px"><span class="chip ${cls}">${lbl}</span>
           <span class="chip">${st.a} من ${Q.length} سؤال</span>${ms.length?`<span class="chip red">${ms.length} غلط</span>`:''}</div>`}
       </div>
