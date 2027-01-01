@@ -1424,7 +1424,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v133';
+const APP_VER='pb-v134';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -1777,8 +1777,8 @@ function bar(title,sub,back,noPill){
     </div>
     ${(noPill||isPaid())?'':`<a class="pill" href="#/full" aria-label="النسخة الكاملة" style="padding:0 9px">${ic('lock')}</a>`}`;
 }
-function sheet(html,full){
-  const body=String(html).indexOf('closeSheet()')<0
+function sheet(html,full,noX){
+  const body=(!noX&&String(html).indexOf('closeSheet()')<0)
     ? `<div style="display:flex;justify-content:flex-start;margin-bottom:8px"><button class="icobtn" onclick="closeSheet()" aria-label="قفل">${ic('x')}</button></div>`+html
     : html;
   $('#shin').innerHTML=body;
@@ -3499,6 +3499,8 @@ function syncCta(r){
 const TOUR=[
  {r:'#/home',s:'.hAstats',t:'جاهزيتك للامتحان',b:'الدايرة دي محسوبة من دقة إجاباتك ونسبة اللي خلصته من البنك'},
  {r:'#/home',s:'.hActa',t:'كمل من مكانك',b:'الزرار الدهبي بينقلك على الفصل اللي وقفت عنده'},
+ {r:'#/train',s:'#tour-train',t:'كل التمرين في مكان واحد',b:'الدرس بالمصري، تمرين على كل فصل، اختيارك لنفسك، وبطاقات الإشارات.'},
+ {r:'#/hub',s:'#tour-memorize',t:'ذاكر',b:'تقدمك كله هنا: نسبة جاهزيتك، اللي جوبته غلط، والأسئلة الصعبة اللي غلطت فيها مرتين.'},
  {r:'#/study',s:'#tour-chapters',t:'الفصول',b:'25 باب، والأول مفتوح بالكامل ومجاني'},
  {r:'#/gloss',s:'#tour-dict',t:'القاموس',b:'كل مصطلح بمعناه، وكلمات الفخ اللي بتتلغبط فيها'},
  {r:'#/settings',s:'#tour-listen',t:'الاستماع',b:'تسمع النطق قبل ما تحفظ'},
@@ -3554,14 +3556,15 @@ function tourPaint(el,st){
 }
 function welcomeSheet(){
   sheet(`<div class="welcome">
-    <div class="whead"><button class="icobtn" onclick="closeSheet()" aria-label="قفل">${ic('x')}</button></div>
+    <div class="whead"><button class="icobtn" onclick="skipTour()" aria-label="قفل">${ic('x')}</button></div>
     <div class="wmid">
       <div class="logo" style="width:104px;height:104px;border-radius:26px;font-size:26px;box-shadow:0 12px 28px rgba(16,24,40,.24)">${markSVG('mkW')}</div>
       <h2 style="font-family:Inter;font-weight:700;letter-spacing:-.2px;direction:ltr;margin:14px 0 0">Patente IT</h2>
       <p class="sub" style="margin-top:10px">التطبيق ده بيحضرك لامتحان النظرية الإيطالي بالمصري: شرح كل فصل، قاموس، وامتحانات زي الوزارة. دقيقة واحدة وأنا أوريك كل حاجة.</p>
     </div>
-    <div class="wfoot"><button class="btn amb" onclick="tourStart()">ابدأ الجولة · دقيقة واحدة</button></div>
-  </div>`,true);
+    <div class="wfoot"><button class="btn amb" onclick="tourStart()">ابدأ الجولة · دقيقة واحدة</button>
+      <button class="btn out" style="margin-top:8px" onclick="skipTour()">مش دلوقتي</button></div>
+  </div>`,true,true);
 }
 window.skipTour=()=>{S.tour=2;save();closeSheet()};
 
@@ -3786,7 +3789,7 @@ R.hub=()=>{
   const num=n=>Number(n).toLocaleString('en-US');
   const dateBit=S.examDate?fmtDate(S.examDate)+(dd!=null&&dd>=0?' · فاضل '+dd+' يوم':''):'حدد ميعاد امتحانك';
   $('#app').innerHTML=`
-  <div class="card">
+  <div class="card" id="tour-memorize">
     <div style="display:flex;align-items:center;gap:12px">
       ${fresh?`<span class="ic" style="width:52px;height:52px;border-radius:16px;background:var(--pri);color:#fff;display:grid;place-items:center;flex:none">${ic('play')}</span>`:gauge(readiness())}
       <div style="flex:1;min-width:0">
@@ -3843,7 +3846,7 @@ R.train=()=>{
   const st=allStat(), ms=mistakeList(null), hard=hardList(), nx=nextChapter();
   const num=n=>Number(n).toLocaleString('en-US');
   $('#app').innerHTML=`
-  <div class="rows">
+  <div class="rows" id="tour-train">
     <a class="rw" href="#/lesson/${nx.c.n}"><span class="ic s-study">${ic('book')}</span>
       <span class="tx"><b>الدرس بالمصري</b><small>${CH.length} درس · شرح كل باب</small></span><span class="ch">${ic('chev')}</span></a>
     <a class="rw" href="#/ch/${nx.c.n}"><span class="ic s-train">${ic('play')}</span>
@@ -3980,8 +3983,17 @@ function bootApp(){
   R.videos=()=>{location.hash='#/home'};
   R.video=()=>{location.hash='#/home'};
   render();
-  /* the tour no longer opens itself: it is started from the menu (الجولة السريعة) until the sheet is signed off */
   loadImages();
+  /* first open only: welcome sheet, then the tour. S.tour 1 = taken, 2 = skipped */
+  if(!S.tour){
+    setTimeout(function(){
+      if(S.tour)return;
+      if(document.querySelector('#bd.on'))return;
+      const app=document.getElementById('app');
+      if(!app||!app.children.length)return;
+      welcomeSheet();
+    },700);
+  }
 }
 (function start(){
   const app=document.getElementById('app');
