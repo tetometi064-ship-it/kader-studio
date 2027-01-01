@@ -1424,7 +1424,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v131';
+const APP_VER='pb-v132';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -1786,6 +1786,7 @@ function sheet(html,full){
   $('#bd').classList.add('on'); $('#sh').classList.add('on');
 }
 function closeSheet(){$('#bd').classList.remove('on');$('#sh').classList.remove('on')}
+window.summarySoon=()=>{sheet('<h2>ملخص الفصل</h2><p class="sub" style="font-size:15.5px;line-height:26px">ملخص الفصل بيتصوّر دلوقتي. أول ما يخلص، الفيديو بيظهر هنا.</p><button class="btn out" style="margin-top:14px" onclick="closeSheet()">تمام</button>')};
 function openMenu(){
   const lockTxt=isPaid()?'':' <span class="chip amber" style="height:22px;font-size:11px">مدفوع</span>';
   const main=[['home','الرئيسية','home'],['study','الفصول','book'],['exam','الامتحان','shield'],['gloss','القاموس','translate']];
@@ -2096,11 +2097,12 @@ R.ch=(n)=>{
   const s=chStat(c.n), P=partsOf(c.n).filter(x=>!x.sum), ms=mistakeList(c.n);
   $('#app').innerHTML=`
   <div class="card">
-    <div style="display:flex;align-items:flex-start;gap:12px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
       <div class="badge" style="width:44px;height:44px;border-radius:14px;background:var(--sur2);color:var(--pri);display:grid;place-items:center;font-family:Inter;font-weight:700;font-size:18px">${c.n}</div>
-      <div style="flex:1;min-width:0"><h2>${esc(c.ar)}</h2>
-        <div class="sub" style="direction:ltr;text-align:left;font-family:Inter;font-size:15px;line-height:23px;overflow-wrap:anywhere">${esc(c.it||'')}</div></div>
+      <div role="button" tabindex="0" onclick="summarySoon()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();summarySoon()}" style="height:44px;padding:0 14px;border-radius:14px;background:var(--sur2);color:var(--pri);display:inline-flex;align-items:center;gap:8px;font-family:'Cairo';font-weight:700;font-size:15px;white-space:nowrap;cursor:pointer">${ic('play')}ملخص الفصل</div>
     </div>
+    <div style="margin-top:14px"><h2>${esc(c.ar)}</h2>
+      <div class="sub" style="direction:ltr;text-align:left;font-family:Inter;font-size:15px;line-height:23px;overflow-wrap:anywhere">${esc(c.it||'')}</div></div>
     <div class="chips" style="margin-top:14px">
       <span class="chip">${s.total} سؤال</span>
       <span class="chip">${P.length} جزء</span>
