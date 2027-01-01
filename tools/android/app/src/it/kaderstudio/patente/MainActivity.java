@@ -101,6 +101,28 @@ public class MainActivity extends Activity {
                and a stale worker cache would shadow the packaged build */
             if (path.equals("sw.js")) return text(404, "not in app", "text/plain");
 
+            if (path.equals("index.html")) {
+                /* the app decides whether to offer the install prompt by reading window.PIT_NATIVE;
+                   a user-agent check is a heuristic, this flag is a fact, so set it before any
+                   app script runs rather than racing the page with evaluateJavascript */
+                try {
+                    String html = new String(readAll(getAssets().open("web/index.html")), "UTF-8");
+                    /* guard on our own marker, not on "PIT_NATIVE": the app's isInstalled()
+                       already mentions window.PIT_NATIVE, so a looser check would skip the injection */
+                    if (html.indexOf("/*pit-native*/") < 0) {
+                        int head = html.indexOf("<head>");
+                        if (head >= 0) {
+                            html = html.substring(0, head + 6)
+                                 + "\n<script>/*pit-native*/window.PIT_NATIVE=true;</script>"
+                                 + html.substring(head + 6);
+                        }
+                    }
+                    return new WebResourceResponse("text/html", "utf-8",
+                            new ByteArrayInputStream(html.getBytes("UTF-8")));
+                } catch (IOException e) {
+                    /* fall through to the plain asset below */
+                }
+            }
             try {
                 InputStream in = getAssets().open("web/" + path);
                 return new WebResourceResponse(mimeOf(path), charsetOf(path), in);
@@ -119,6 +141,18 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {
             }
             return true;
+        }
+    }
+
+    private static byte[] readAll(InputStream in) throws IOException {
+        try {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            return out.toByteArray();
+        } finally {
+            try { in.close(); } catch (IOException ignored) { }
         }
     }
 
