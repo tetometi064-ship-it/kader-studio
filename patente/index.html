@@ -1377,8 +1377,8 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 /* a Latin run inside an Arabic sentence is isolated, so the bidi algorithm cannot
    flip it against the Arabic around it (a parenthetical used to come out reversed) */
 const bdiLat=s=>String(s==null?'':s)
-  .split(/([A-Za-z\u00c0-\u00ff][A-Za-z\u00c0-\u00ff'’.\- ]*[A-Za-z\u00c0-\u00ff]|[A-Za-z\u00c0-\u00ff])/g)
-  .map(x=>/[A-Za-z\u00c0-\u00ff]/.test(x)?'<bdi dir="ltr">'+esc(x)+'</bdi>':esc(x)).join('');
+  .split(/([A-Za-z\u00c0-\u00ff][A-Za-z\u00c0-\u00ff'’.\- ]*[A-Za-z\u00c0-\u00ff]|[A-Za-z\u00c0-\u00ff]|[()\[\]])/g)
+  .map(x=>/[A-Za-z\u00c0-\u00ff]/.test(x)||x==='('||x===')'||x==='['||x===']'?'<bdi dir="ltr">'+esc(x)+'</bdi>':esc(x)).join('');
 let Q=[], CH=[], CHM={}, BY={}, QI={}, DICT=[], TRD=[], IMGS=[], IDX=[], AU={}, REP={}, GLS=[];
 let _imgP=null;
 const IMG_PH=i=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" data-i="'+i+'"></svg>');
@@ -1448,7 +1448,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v176';
+const APP_VER='pb-v177';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3105,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
