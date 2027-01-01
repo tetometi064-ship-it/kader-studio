@@ -1429,7 +1429,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v146';
+const APP_VER='pb-v147';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -4062,9 +4062,9 @@ function bootApp(){
 .mi-now{display:flex;align-items:center;gap:10px;margin-top:12px;padding:14px 16px;border-radius:16px;
   background:var(--sur);border:1px solid var(--bd);box-shadow:0 16px 34px -26px #000;color:var(--tx);text-align:start;width:100%}
 .mi-now:active{background:var(--sur2)}
-.mi-now .mi-lb{flex:none;font-size:12px;font-weight:800;color:var(--gold);border:1px solid var(--gold);
-  border-radius:9px;padding:3px 8px;line-height:16px}
-.mi-now b{flex:1;min-width:0;font-size:16px;font-weight:700;line-height:25px}
+.mi-now .mi-lb{flex:none;font-size:11.5px;font-weight:800;color:var(--gold);border:1px solid var(--gold);
+  border-radius:9px;padding:2px 7px;line-height:16px}
+.mi-now b{flex:1;min-width:0;font-size:15.5px;font-weight:700;line-height:24px}
 .mi-now .mi-ar{flex:none;color:var(--mu);width:16px;height:16px}
 .mi-wk{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 16px;text-align:start;
   border-bottom:1px solid var(--bd);color:inherit;background:none;border-left:0;border-right:0;border-top:0}
@@ -4074,6 +4074,8 @@ function bootApp(){
 .mi-wk .tx{flex:1;min-width:0}
 .mi-wk .tx b{display:block;font-size:15.5px;font-weight:600;line-height:25px}
 .mi-wk .tx small{display:block;font-size:14.5px;color:var(--mu);line-height:22px}
+.hAtx small.hAw{white-space:normal;overflow:visible;text-overflow:clip}
+.hAgrp{display:grid;grid-auto-rows:1fr}
 </style>
 <script>
 /* ================= v144 · study intelligence =================
@@ -4323,20 +4325,20 @@ function nextAction(){
   if(top){
     n=Math.min(15,top.ids.length);
     return {tag:'أضعف جزء',href:'javascript:void(0)',go:'part',ch:top.ch,pi:top.pi,n:n,
-      line:'خد '+swal(n)+' من «'+shortName(top.h,14)+'»'};
+      line:'خد '+n+' من «'+shortName(top.h,8)+'»'};
   }
   ms=mistakeList(null).length;
   if(st.a>=MI.minAll&&ms>0){
     return {tag:'غلطاتك',href:'#/p/miss/all',line:'راجع '+swal(ms)+' غلط'};
   }
   if(st.a<MI.minAll){
-    return {tag:'أول خطوة',href:'#/ch/1',line:'خد 10 أسئلة من الفصل الأول'};
+    return {tag:'أول خطوة',href:'#/ch/1',line:'10 أسئلة من الفصل 1'};
   }
   if(left>0){
-    return {tag:'هدف النهارده',href:'#/p/today',line:'فاضل '+swal(left)+' من الهدف'};
+    return {tag:'هدف النهارده',href:'#/p/today',line:'فاضل '+swal(left)};
   }
   nx=nextChapter();nxs=chStat(nx.c.n);
-  return {tag:'كمل',href:'#/ch/'+nx.c.n,line:'الفصل '+nx.c.n+' — فاضل '+(nxs.total-nxs.a)+' سؤال'};
+  return {tag:'فاضل '+(nxs.total-nxs.a)+' سؤال',href:'#/ch/'+nx.c.n,line:'كمل الفصل '+nx.c.n};
 }
 function homeLine(){
   var app=$('#app');if(!app)return;
@@ -4486,7 +4488,17 @@ R.p=function(a){
 
 /* ---------- entries ---------- */
 var _home=R.home;
-R.home=function(){var o=_home.apply(null,arguments);try{homeLine()}catch(e){}return o};
+R.home=function(){
+  var o=_home.apply(null,arguments);
+  try{
+    /* the free-user subtitle under اتمرن is longer than the row: let it take a second
+       line instead of ending in an ellipsis on the one screen everybody sees */
+    var sm=$('#app .hAgrp .hArow .hAtx small');
+    if(sm&&sm.textContent.length>30)sm.className='hAw';
+    homeLine();
+  }catch(e){}
+  return o;
+};
 
 var _train=R.train;
 R.train=function(){
@@ -4536,6 +4548,10 @@ R.settings=function(){
 };
 })();
 </script>
+
+
+
+
 
 
 
