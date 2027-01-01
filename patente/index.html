@@ -1437,7 +1437,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v151';
+const APP_VER='pb-v155';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -2128,7 +2128,7 @@ R.ch=(n)=>{
     <div class="prog" style="margin-top:14px"><i style="width:${s.pct}%"></i></div>
     <div class="grid2" style="margin-top:14px">
       <a class="btn out" style="font-size:15.5px;white-space:nowrap" href="#/lesson/${c.n}">${ic('book')}الدرس بالمصري</a>
-      <button class="btn pri" style="font-size:15.5px;white-space:nowrap" onclick="practiceChapter(${c.n},20)">${ic('play')}20 سؤال عشوائي</button>
+      <button class="btn pri" style="font-size:15.5px;white-space:nowrap" onclick="practiceChapter(${c.n},20)">20 سؤال عشوائي</button>
     </div>
     <button class="btn ghost" style="margin-top:10px" onclick="practiceChapter(${c.n},0)">اتمرن على كل الأسئلة بالترتيب</button>
     <a class="btn ghost" style="margin-top:10px" href="#/gloss/${c.n}">${ic('translate')}قاموس الباب ده · ${chapterWords(c.n)} كلمة</a>
@@ -2703,7 +2703,10 @@ window.prQuit=()=>{sheet(`<h2>عايز تخرج من التمرين؟</h2><p cla
 function prEnd(){
   clearInterval(window._qzt);
   try{stopSay()}catch(e){}
-  const t=PR.right+PR.wrong, pct=t?Math.round(PR.right/t*100):0;
+  /* the denominator is the size of the set, not how many the user chose to answer:
+     a skipped question used to vanish, so a 10-statement trial could end at «4 من 9»
+     or even «1 من 1» = 100% */
+  const t=PR.ids.length, pct=t?Math.round(PR.right/t*100):0;
   let next='';
   if(PR.opt.preview){
     TITLE='نتيجة التجربة'; bar('نتيجة التجربة','10 عبارات',true);
@@ -3126,7 +3129,9 @@ window.glKind=k=>{
 };
 window.glCh=(c)=>{
   c=+c;
-  if(!glCan(c))return paywall('قاموس الباب '+c+' في النسخة الكاملة','كلمات الباب الأول مجانية، وباقي '+(CH.length-1)+' باب بتفتح بعد الشراء.');
+  /* a locked chapter pill is a tap inside the glossary, not a route: the sheet keeps the
+     screen the user was reading instead of replacing it and leaving the URL behind */
+  if(!glCan(c))return paySheet();
   const keep=(($('#gs')||{}).value||'');
   window._glp=400; window._glk='all';
   R.gloss(c);
@@ -3173,19 +3178,20 @@ window.srRender=(term)=>{
   const low=String(term||'').trim().toLowerCase();
   const box=$('#sr');
   if(!low){box.innerHTML=`<div class="empty2"><div class="ic">${ic('search')}</div>
-      <b>دور على أي عبارة من الـ7020</b>
+      <b>دور على أي عبارة من الـ${(isPaid()?PROD.statements:Q.length).toLocaleString('en-US')}</b>
       <div class="sub">اكتب كلمة إيطالية زي <bdi>semaforo</bdi>، أو عربية زي «إشارة».</div>
       <div class="chips" style="justify-content:center;margin-top:14px">
         ${['semaforo','dosso','precedenza','sosta','patente'].map(w=>`<a class="chip" href="#/search/${w}">${w}</a>`).join('')}
       </div></div>`;return}
-  const hits=[]; let hidden=0;
+  const hits=[];
   for(let i=0;i<Q.length;i++){const qq=Q[i];
     if(!(qq[4].toLowerCase().includes(low)||normAr(qq[5]||'').includes(normAr(term))))continue;
-    if(!canSeeQ(qq)){hidden++;continue}
+    if(!canSeeQ(qq))continue;
     if(hits.length<40)hits.push(i)}
-  const lockNote=hidden?`<a class="card" href="#/full" style="display:block;padding:14px;margin-bottom:10px;border:1px solid var(--amber)">
-      <b style="font-size:15.5px">فيه ${hidden} نتيجة كمان في الفصول المدفوعة</b>
-      <div class="sub" style="margin-top:4px;font-size:15px">المجاني بيدور في الفصل الأول بس. النسخة الكاملة بتفتح الـ24 فصل الباقيين.</div></a>`:'';
+  /* the paid-hit card is gone: on a free device the loaded questions are chapter 1 only, so
+     its counter could never leave zero and the card never rendered. The way forward lives in
+     the empty state below, where a free user actually needs it. */
+  const lockNote='';
   box.innerHTML=(hits.length?hits.map(i=>{const qq=Q[i];
     return `<a class="card" href="#/p/q/${qq[0]}" style="display:block;padding:14px;margin-bottom:10px">
       <div class="chips" style="margin-bottom:8px"><span class="chip">الفصل ${qq[1]}</span>
@@ -3193,7 +3199,9 @@ window.srRender=(term)=>{
       <div class="stmt" style="font-size:15px;line-height:25px">${esc(qq[4])}</div>
       <div class="sub" style="margin-top:6px;font-size:15.5px">${esc(qq[5])}</div></a>`}).join('')
     :`<div class="empty2"><div class="ic">${ic('search')}</div><b>مفيش نتايج لـ«${esc(term)}»</b>
-      <div class="sub">جرب كلمة أقصر، أو دور بالإيطالي.</div></div>`)+lockNote;
+      <div class="sub">جرب كلمة أقصر، أو دور بالإيطالي.</div>
+      ${isPaid()?'':`<div class="sub" style="margin-top:10px">لو الكلمة مش في الفصل الأول، ممكن تكون في الفصول اللي لسه مقفولة — البحث المجاني بيدور في الفصل الأول بس.</div>
+      <a class="btn amb" style="margin-top:12px;max-width:260px;margin-inline:auto" href="#/full">شوف الـ${PROD.chapters-1} فصل في النسخة الكاملة</a>`}</div>`)+lockNote;
 };
 /* ================= STATS ================= */
 R.stats=()=>{
@@ -3852,7 +3860,7 @@ R.hub=()=>{
       ${ms.length?`<span class="num" style="color:var(--red)">${ms.length} غلط</span>`:''}</a>
     <a class="rw" href="#/vocab">
       <span class="ic s-vocab">${ic('translate')}</span>
-      <span class="tx"><b>المفردات</b><small>${num(DICT.length+TRD.length)} كلمة · ${TRD.length} كلمة فخ</small></span>
+      <span class="tx"><b>المفردات</b><small>${num(DICT.length+TRD.length)} كلمة · ${TRD.length||PROD.traps} كلمة فخ</small></span>
       <span class="ch">${ic('chev')}</span></a>
   </div>
 
@@ -3925,7 +3933,7 @@ R.vocab=()=>{
 
 /* ---------- كلمات الفخ بالنسب: the word list that used to sit on the hub ---------- */
 R.traps=()=>{
-  if(!isPaid())return paywall('كلمات الفخ في النسخة الكاملة',TRD.length+' كلمة بتقلب جواب العبارة، محسوبة من الـ'+Q.length+' عبارة الرسمية.');
+  if(!isPaid())return paywall('كلمات الفخ في النسخة الكاملة',PROD.traps+' كلمة بتقلب جواب العبارة، محسوبة من الـ'+PROD.statements.toLocaleString('en-US')+' عبارة الرسمية.');
   TITLE='كلمات الفخ'; bar('كلمات الفخ',TRD.length+' كلمة');
   const rows=TRD.slice().sort((a,b)=>(b.rate||0)-(a.rate||0));
   $('#app').innerHTML=`
@@ -4001,7 +4009,7 @@ window.qzFilter=k=>{QZ.filter=k;QZ.ch=[];R.quiz()};
 window.qzCount=k=>{QZ.count=k;R.quiz()};
 window.qzMode=k=>{QZ.mode=k;R.quiz()};
 window.qzToggle=n=>{
-  if(lockedCh(n)){paywall('الفصل '+n+' في النسخة الكاملة','اختبر نفسك على كل الفصول لما تفتح النسخة الكاملة.');return}
+  if(lockedCh(n)){paySheet();return}
   const i=QZ.ch.indexOf(n); if(i>=0)QZ.ch.splice(i,1); else QZ.ch.push(n);
   R.quiz();
 };
