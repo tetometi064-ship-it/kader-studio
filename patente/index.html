@@ -1429,7 +1429,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v147';
+const APP_VER='pb-v148';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -3040,7 +3040,7 @@ R.gloss=(n)=>{
   if(!paid&&!DICT.length){$('#app').innerHTML=`<div class="card" style="padding:16px"><b style="font-size:17px">القاموس</b>
     <div class="sub" style="margin-top:6px;line-height:26px">قاموس الكلمات الكامل بيتفتح مع النسخة الكاملة: ${PROD.dict.toLocaleString('en')} كلمة إيطالية بمعناها بالمصري، موزعة على ${PROD.chapters} باب.</div>
     <a class="btn amb" style="margin-top:12px" href="#/full">شوف النسخة الكاملة</a></div>`; $('#stick').innerHTML=''; return; }
-  bar('قاموس الكلمات',kind==='trap'?(PROD.traps+' كلمة فخ'):(all?((paid?PROD.dict:DICT).length.toLocaleString('en')+' كلمة'):('الباب '+ch+' · '+total+' كلمة')));
+  bar('قاموس الكلمات',kind==='trap'?(PROD.traps+' كلمة فخ'):(all?((paid?PROD.dict:DICT.length).toLocaleString('en')+' كلمة'):('الباب '+ch+' · '+total+' كلمة')));
   $('#app').innerHTML=`
   <div class="card" style="padding:16px"><b style="font-size:17px">${head}</b>
     <div class="sub" style="margin-top:4px">${line} الرقم تحت كل كلمة هو كام مرة جت في بنك الوزارة.</div></div>
