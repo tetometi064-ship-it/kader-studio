@@ -1448,7 +1448,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v177';
+const APP_VER='pb-v178';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3105,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -4275,6 +4275,9 @@ function bootApp(){
    is more to the side. */
 .bar .ttl{overflow:visible;text-overflow:clip;line-height:32px}
 .bar .barsub{line-height:24px;margin-top:0}
+/* narrow phones: the 44px bar buttons leave less room for the subtitle, so it sets a notch smaller
+   instead of running into the ellipsis (the 44px tap targets stay as they are) */
+@media (max-width:380px){.bar .barsub{font-size:12.5px}}
 .icobtn{width:44px;height:44px}
 .pill{height:44px;min-width:44px;justify-content:center;padding:0 10px}
 .qback,.qhelp{width:44px;height:44px}
