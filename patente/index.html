@@ -1437,7 +1437,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v163';
+const APP_VER='pb-v164';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -2846,11 +2846,11 @@ R.exam=(a)=>{
   $('#app').innerHTML=`${trialCard}
   <div class="card">
     <h2>جاهز للامتحان</h2>
-    <div class="sub" style="margin-top:4px">${paid?'30 عبارة، 20 دقيقة، والنجاح بـ3 أخطاء أو أقل — نفس قواعد امتحان الوزارة.':'10 عبارات من الفصل الأول، تصحيح في الآخر — تجربة سريعة.'}</div>
+    ${paid?'':`<div class="sub" style="margin-top:4px">10 عبارات من الفصل الأول، تصحيح في الآخر — تجربة سريعة.</div>`}
     <div class="rows" style="margin-top:14px;border-radius:12px">
       <a class="rw" id="tour-exam-paid" href="#/exam/start" style="text-decoration:none;color:inherit">
         <span class="ic">${ic('clock')}</span>
-        <span class="tx"><b style="font-size:15.5px">امتحان تجريبي</b><small>${paid?'30 عبارة · 20 دقيقة · 3 أخطاء كحد أقصى':'30 عبارة · 20 دقيقة · 3 أخطاء — النسخة الكاملة'}</small></span>
+        <span class="tx"><b style="font-size:15.5px">امتحان تجريبي</b><small>${paid?'ابدأ الامتحان':'يتفتح بعد الشراء'}</small></span>
         <span class="ch">${ic(paid?'chev':'lock')}</span></a>
       <a class="rw" id="tour-papers" href="#/papers" style="text-decoration:none;color:inherit">
         <span class="ic">${ic('layers')}</span>
