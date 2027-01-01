@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; worker-src 'self'; connect-src 'self' https://patente-licence.patente-1lles.workers.dev">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0A1020">
 <link rel="apple-touch-icon" href="icon.png">
@@ -1234,6 +1235,8 @@ window.PIT_ENT_CFG={"api":"https://patente-licence.patente-1lles.workers.dev","p
               lsSet(LS.tok, j.token);
               lsSet(LS.mask, k.slice(-4));
               ENT.token = j.token; ENT.payload = pl; ENT.tier = 'full'; ENT.keyMask = k.slice(-4);
+              /* ask the browser to keep the decrypted paid content, so Android cannot evict it under storage pressure */
+              try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(e){}
               return pl;
             });
           });
@@ -1413,7 +1416,7 @@ const DIST={5:2,12:2,13:2,17:2,22:2};
 /* ---------- state ---------- */
 const KEY='pb6';
 let S=Object.assign({ans:{},seen:{},wrongN:{},flag:{},exams:[],papers:{},part:{},goal:40,examDate:'',listen:false,rate:0.85,
-  paid:false,today:{d:'',n:0},streak:{d:'',days:0}},JSON.parse(localStorage.getItem(KEY)||'{}'));
+  today:{d:'',n:0},streak:{d:'',days:0}},JSON.parse(localStorage.getItem(KEY)||'{}'));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function bumpToday(){const d=todayStr(); if(S.today.d!==d){S.today={d,n:0}} S.today.n++;
@@ -1426,7 +1429,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v138';
+const APP_VER='pb-v139';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -3132,7 +3135,7 @@ R.trapdict=()=>{
 };
 /* ================= SEARCH ================= */
 R.search=(q)=>{
-  const term=decodeURIComponent(q||'');
+  let term='';try{term=decodeURIComponent(q||'')}catch(e){term=String(q||'')}
   TITLE='بحث'; bar('بحث','في العبارات الرسمية');
   $('#app').innerHTML=`<input type="text" id="sq" value="${esc(term)}" placeholder="اكتب كلمة إيطالية أو عربية"
       oninput="srLive(this.value)">
@@ -3321,11 +3324,11 @@ window.backup=()=>{
 window.restore=()=>{
   const inp=document.createElement('input');inp.type='file';inp.accept='.json';
   inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();
-    r.onload=()=>{try{const keep=!!S.paid;S=Object.assign(S,JSON.parse(r.result));S.paid=keep;save();R.settings()}catch(e){alert('الملف مش سليم')}};r.readAsText(f)};
+    r.onload=()=>{try{S=Object.assign(S,JSON.parse(r.result));delete S.paid;save();R.settings()}catch(e){alert('الملف مش سليم')}};r.readAsText(f)};
   inp.click();
 };
 window.resetAll=()=>{sheet('<h2>تمسح كل تقدمك؟</h2><p class="sub" style="font-size:15.5px;line-height:26px">هيتشال كل حاجة: إجاباتك، أخطاؤك، إحصائياتك، ونتايج الامتحانات والأوراق. مش بنقدر نرجعها.</p><div class="grid2" style="margin-top:16px"><button class="btn pri" onclick="closeSheet()">لا، رجعني</button><button class="btn out" style="color:var(--red)" onclick="closeSheet();resetDo()">امسح كل حاجة</button></div>')};
-window.resetDo=()=>{const keepPaid=!!S.paid;S={ans:{},seen:{},wrongN:{},flag:{},exams:[],papers:{},part:{},goal:40,examDate:'',listen:false,rate:0.85,paid:keepPaid,today:{d:'',n:0},streak:{d:'',days:0}};save();location.hash='#/home'};
+window.resetDo=()=>{S={ans:{},seen:{},wrongN:{},flag:{},exams:[],papers:{},part:{},goal:40,examDate:'',listen:false,rate:0.85,today:{d:'',n:0},streak:{d:'',days:0}};save();location.hash='#/home'};
 /* ================= ABOUT / FULL ================= */
 R.about=()=>{
   TITLE='عن التطبيق'; bar('عن التطبيق','');

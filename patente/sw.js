@@ -1,5 +1,5 @@
-const V='pb-v138';
-const C='pb-v138';
+const V='pb-v139';
+const C='pb-v139';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon.png','./icon-192.png','./font.woff2'];
 const DATA=['./free.json?v='+V,'./content-manifest.json?v='+V];
 
