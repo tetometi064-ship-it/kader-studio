@@ -1424,7 +1424,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v132';
+const APP_VER='pb-v133';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -1457,8 +1457,8 @@ function voiceNote(lang){
       sheet(`<div style="display:flex;align-items:center;gap:10px"><b style="font-size:19px;flex:1">الجهاز ده مفيهوش صوت ${ar?'عربي':'إيطالي'}</b>
         <button class="icobtn" onclick="closeSheet()">${ic('x')}</button></div>
         <p class="sub" style="font-size:15.5px;line-height:26px;margin-top:8px">${ar
-          ?'الموبايل مفيهوش صوت عربي مثبّت، فالتطبيق مش قادر ينطق الترجمة. نزّل صوت عربي من إعدادات الموبايل: الإعدادات › اللغة والإدخال › تحويل النص لكلام › تثبيت الأصوات، وبعدها الأزرار دي هتشتغل لوحدها.'
-          :'الموبايل مفيهوش صوت إيطالي مثبّت، فالتطبيق مش قادر ينطق الإيطالي. نزّله من نفس المكان في إعدادات الموبايل، وبعدها هيشتغل لوحده.'}</p>
+          ?'الموبايل مفيهوش صوت عربي مثبت، فالتطبيق مش قادر ينطق الترجمة. نزل صوت عربي من إعدادات الموبايل: الإعدادات › اللغة والإدخال › تحويل النص لكلام › تثبيت الأصوات، وبعدها الأزرار دي هتشتغل لوحدها.'
+          :'الموبايل مفيهوش صوت إيطالي مثبت، فالتطبيق مش قادر ينطق الإيطالي. نزله من نفس المكان في إعدادات الموبايل، وبعدها هيشتغل لوحده.'}</p>
         <p class="sub" style="font-size:15px;line-height:24px;margin-top:10px">وكل حاجة منطوقة مكتوبة في نفس الشاشة، مش ناقصة حاجة.</p>
         <button class="btn out" style="margin-top:14px" onclick="closeSheet()">تمام</button>`);
       return;
@@ -1786,11 +1786,11 @@ function sheet(html,full){
   $('#bd').classList.add('on'); $('#sh').classList.add('on');
 }
 function closeSheet(){$('#bd').classList.remove('on');$('#sh').classList.remove('on')}
-window.summarySoon=()=>{sheet('<h2>ملخص الفصل</h2><p class="sub" style="font-size:15.5px;line-height:26px">ملخص الفصل بيتصوّر دلوقتي. أول ما يخلص، الفيديو بيظهر هنا.</p><button class="btn out" style="margin-top:14px" onclick="closeSheet()">تمام</button>')};
+window.summarySoon=()=>{sheet('<h2>ملخص الفصل</h2><p class="sub" style="font-size:15.5px;line-height:26px">بيتصور دلوقتي. أول ما يخلص، الفيديو بيظهر هنا.</p><button class="btn out" style="margin-top:14px" onclick="closeSheet()">تمام</button>')};
 function openMenu(){
   const lockTxt=isPaid()?'':' <span class="chip amber" style="height:22px;font-size:11px">مدفوع</span>';
   const main=[['home','الرئيسية','home'],['study','الفصول','book'],['exam','الامتحان','shield'],['gloss','القاموس','translate']];
-  const more=[['trapdict','قاموس الفخاخ'+lockTxt,'zap'],['stats','تقدّمي وإحصائياتي','chart'],
+  const more=[['trapdict','قاموس الفخاخ'+lockTxt,'zap'],['stats','تقدمي وإحصائياتي','chart'],
     ['settings','الإعدادات','gear'],['licence','خطوات الرخصة','list'],['about','عن التطبيق','info']];
   sheet(`<div class="qhead" style="margin-bottom:6px"><b style="font-size:20px;flex:1">المنيو</b>
       <button class="icobtn" onclick="closeSheet()">${ic('x')}</button></div>
@@ -1843,7 +1843,7 @@ function pitFail(where,err){
      +'<div style="width:58px;height:58px;border-radius:50%;background:#FEF0CF;color:#8A6A12;display:flex;align-items:center;justify-content:center;margin:0 auto 18px">'
      +'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>'
      +'<h2 style="margin:0 0 10px;font-size:20px;font-weight:800;color:#101828">الصفحة ما فتحتش</h2>'
-     +'<p style="margin:0 0 22px;font-size:15px;line-height:1.75;color:#5B6475;max-width:300px;margin-inline:auto">حصل خطأ ووقف الصفحة. جرّب تعيد التحميل، ولو رجع تاني ابعتلنا الكود اللي تحت.</p>'
+     +'<p style="margin:0 0 22px;font-size:15px;line-height:1.75;color:#5B6475;max-width:300px;margin-inline:auto">حصل خطأ ووقف الصفحة. جرب تعيد التحميل، ولو رجع تاني ابعتلنا الكود اللي تحت.</p>'
      +'<button onclick="location.reload()" style="display:block;width:100%;max-width:300px;margin:0 auto;height:52px;border:0;border-radius:14px;background:#F2A900;color:#1B0000;font-size:16px;font-weight:800;font-family:inherit">إعادة تحميل</button>'
      +'<a href="#/home" style="display:inline-block;margin-top:16px;font-size:14px;font-weight:700;color:#1E4FB5;text-decoration:none">الرجوع للرئيسية</a>'
      +'<div style="margin-top:26px;font-size:10.5px;line-height:1.6;color:#9AA3AD;direction:ltr;unicode-bidi:isolate;word-break:break-all">'+esc(code)+'</div>'
@@ -1885,8 +1885,8 @@ function openTrap(word){
     <h2 style="margin-top:16px">ليه الكلمة دي فخ في الامتحان؟</h2>
     <div class="trapwhy">${esc(t.why)}</div>
     <div class="flipline" style="margin-top:14px">من <b>${arCnt(t.n)}</b> فيها الكلمة، <b>${arCnt(t.f)}</b> إجابتها الرسمية «غلط» — يعني <b>${t.rate}%</b>.</div>
-    <div class="sub" style="margin-top:8px;font-size:15px">${t.rate>=65?'الكلمة دي غالبًا بتخلي الجواب غلط. شوفها الأول قبل ما تقول صح.':(t.rate<=35?'الكلمة دي غالبًا في عبارات إجابتها صح، بس الاستثناءات هي اللي بتوقّع.':'الكلمة دي بتيجي في عبارات إجابتها صح وعبارات إجابتها غلط بنسبة قريبة، فاقرا العبارة كلها قبل ما تجاوب.')}</div>
-    <a class="btn amb" style="margin-top:16px" href="#/p/trap/${encodeURIComponent(t.it)}" onclick="closeSheet()">اتمرّن على ${arCnt(t.n)} فيها الكلمة</a>
+    <div class="sub" style="margin-top:8px;font-size:15px">${t.rate>=65?'الكلمة دي غالبا بتخلي الجواب غلط. شوفها الأول قبل ما تقول صح.':(t.rate<=35?'الكلمة دي غالبا في عبارات إجابتها صح، بس الاستثناءات هي اللي بتوقع.':'الكلمة دي بتيجي في عبارات إجابتها صح وعبارات إجابتها غلط بنسبة قريبة، فاقرا العبارة كلها قبل ما تجاوب.')}</div>
+    <a class="btn amb" style="margin-top:16px" href="#/p/trap/${encodeURIComponent(t.it)}" onclick="closeSheet()">اتمرن على ${arCnt(t.n)} فيها الكلمة</a>
     <div class="grid2" style="margin-top:12px">
       <button class="btn out" data-say="${esc(t.it)}" data-lang="it">${ic('speaker')}اسمعها</button>
       <a class="btn ghost" href="#/trapdict" onclick="closeSheet()">قاموس الفخاخ</a>
@@ -1945,13 +1945,13 @@ R.home=()=>{
   const dd=daysTo(S.examDate), chName=esc(nx.c.short||nx.c.ar), num=n=>n.toLocaleString('en-US');
   $('#app').innerHTML=`
   <div class="hAhero">
-    <div class="hAlabel"><span>${paid?'كمّل من حيث وقفت':'ابدأ من هنا'}</span>
+    <div class="hAlabel"><span>${paid?'كمل من حيث وقفت':'ابدأ من هنا'}</span>
       <span class="hAchip">${paid?'الفصل '+nx.c.n:'مجاني'}</span></div>
     <div class="hAtitle">${chName}</div>
     <div class="hAsub">${paid?'الدرس بالمصري':'الفصل '+nx.c.n+' · مفتوح بالكامل'}</div>
     <div class="hAtrack"><i style="width:${nxs.pct}%"></i></div>
     <div class="hAmeta"><span>${nxs.c} من ${nxs.total} سؤال</span><span class="hApc">${nxs.pct}%</span></div>
-    <a class="hActa" href="#/ch/${nx.c.n}"><span class="hActaIc">${ic('play','fillico')}</span>${paid?'كمّل الدرس':'ابدأ الفصل الأول'}</a>
+    <a class="hActa" href="#/ch/${nx.c.n}"><span class="hActaIc">${ic('play','fillico')}</span>${paid?'كمل الدرس':'ابدأ الفصل الأول'}</a>
   </div>
 
   <div class="hAgrp">
@@ -1968,9 +1968,9 @@ R.home=()=>{
   <a class="hAstats" href="${dd==null?'#/settings':'#/stats'}">
     <div class="hAst"><b>${rd}%</b><small>جاهز للامتحان</small></div>
     <div class="hAst"><b>${st.a?st.acc+'%':'—'}</b><small>دقة الإجابات</small></div>
-    <div class="hAst">${dd!=null?`<b>${Math.max(0,dd)}</b><small>أيام على الامتحان</small>`:'<b>حدّد</b><small>ميعاد الامتحان</small>'}</div>
+    <div class="hAst">${dd!=null?`<b>${Math.max(0,dd)}</b><small>أيام على الامتحان</small>`:'<b>حدد</b><small>ميعاد الامتحان</small>'}</div>
   </a>
-  <div class="bankcap">بنك وزارة النقل الرسمي — إصدار 2025، محدّث 2026</div>
+  <div class="bankcap">بنك وزارة النقل الرسمي — إصدار 2025، محدث 2026</div>
 
   <a class="hAmem" href="#/hub">
     <div class="hAmemtop"><span class="hAic">${ic('book')}</span>
@@ -1980,13 +1980,13 @@ R.home=()=>{
   </a>
 
   <a class="hAqrow hAq1" href="#/gloss">${ic('translate')}<b>القاموس الإيطالي</b>
-    <span>${paid?num(DICT.length)+' كلمة':'كلمات الباب الأول مجانًا'}</span>${ic('next')}</a>
+    <span>${paid?num(DICT.length)+' كلمة':'كلمات الباب الأول مجانا'}</span>${ic('next')}</a>
   <a class="hAqrow" href="#/licence">${ic('list')}<b>صفحة الرخصة</b>
     <span>خطوات الرخصة السبع</span>${ic('next')}</a>
 
   <a class="hAlock ${paid?'paid':'free'}" href="#/full">
     ${paid?ic('check'):ic('lock')}
-    <span>${paid?'النسخة الكاملة مفعّلة على الجهاز ده':`الفصل الأول مجاني · الباقي ${PRICE} يورو مرة واحدة`}</span>
+    <span>${paid?'النسخة الكاملة مفعلة على الجهاز ده':`الفصل الأول مجاني · الباقي ${PRICE} يورو مرة واحدة`}</span>
     ${paid?'':ic('next')}</a>
 
   <div class="foot">Patente IT · ${APP_VER} · رخصة القيادة الإيطالية B</div>`;
@@ -2051,7 +2051,7 @@ R.study=()=>{
       </span>
     </a>`}).join('')}
   </div>
-  ${list.length?'':`<div class="empty2"><div class="ic">${ic('book')}</div><b>مفيش باب في الفلتر ده</b><div class="sub">جرّب «الكل».</div></div>`}
+  ${list.length?'':`<div class="empty2"><div class="ic">${ic('book')}</div><b>مفيش باب في الفلتر ده</b><div class="sub">جرب «الكل».</div></div>`}
   <div class="foot" style="margin-top:14px">الامتحان الرسمي 30 عبارة من الـ25 باب</div>`;
   $('#stick').innerHTML='';
 };
@@ -2114,7 +2114,7 @@ R.ch=(n)=>{
       <a class="btn out" style="font-size:15.5px;white-space:nowrap" href="#/lesson/${c.n}">${ic('book')}الدرس بالمصري</a>
       <button class="btn pri" style="font-size:15.5px;white-space:nowrap" onclick="practiceChapter(${c.n},20)">${ic('play')}20 سؤال عشوائي</button>
     </div>
-    <button class="btn ghost" style="margin-top:10px" onclick="practiceChapter(${c.n},0)">اتمرّن على كل الأسئلة بالترتيب</button>
+    <button class="btn ghost" style="margin-top:10px" onclick="practiceChapter(${c.n},0)">اتمرن على كل الأسئلة بالترتيب</button>
     <a class="btn ghost" style="margin-top:10px" href="#/gloss/${c.n}">${ic('translate')}قاموس الباب ده · ${chapterWords(c.n)} كلمة</a>
   </div>
   ${ms.length?`<a class="card" href="#/p/miss/${c.n}" style="display:flex;align-items:center;gap:12px;padding:16px;margin-top:12px">
@@ -2181,7 +2181,7 @@ R.lesson=(n)=>{
 
   <section id="ls${blocks.length+1}">
     <div class="sec" style="margin-top:26px"><h2>بنك أسئلة الفصل</h2><span class="sub" style="font-size:15.5px">${(BY[c.n]||[]).length} عبارة</span></div>
-    <div class="sub" style="font-size:15.5px;margin-bottom:6px">العبارات دي من الفصل، والإجابة الصح معلّمة بالأخضر.</div>
+    <div class="sub" style="font-size:15.5px;margin-bottom:6px">العبارات دي من الفصل، والإجابة الصح معلمة بالأخضر.</div>
     ${bank.map(q=>`<div class="bankrow">
       <div class="st">${esc(q[4])}</div>
       <div class="bankans">
@@ -2281,13 +2281,13 @@ R.p=(a,b,c)=>{
     const all=(b==='all'||b==null||b==='');
     const ids=paidOnly(mistakeList(all?null:b));
     if(!ids.length)return emptyScreen('مفيش أخطاء لسه',
-      all?'أول ما تجاوب على سؤال غلط، هيتجمع هنا لوحده عشان تراجعه.':'مفيش أخطاء في الفصل ده لسه. اتمرّن عليه الأول.',
+      all?'أول ما تجاوب على سؤال غلط، هيتجمع هنا لوحده عشان تراجعه.':'مفيش أخطاء في الفصل ده لسه. اتمرن عليه الأول.',
       all?[['#/ch/1','ابدأ الفصل الأول'],['#/quiz','اختبر نفسك']]:[['#/ch/'+b,'ارجع للفصل '+b],['#/study','كل الفصول']]);
     startPractice(ids,{title:'مراجعة أخطاء',sub:all?'كل الفصول':'الفصل '+b,back:all?null:{ch:+b}});return}
   if(a==='trap'){
    const w=String(b||'').replace(/\+/g,' ');
    const t=TRD.find(x=>x.it===w)||trapOf(w);
-   if(!t)return emptyScreen('اللينك ده قديم','الكلمة اللي في اللينك مش في قاموس الفخاخ دلوقتي، يمكن اتغيّرت.',[['#/trapdict','قاموس الفخاخ']],{title:'تمرين',icon:'search'});
+   if(!t)return emptyScreen('اللينك ده قديم','الكلمة اللي في اللينك مش في قاموس الفخاخ دلوقتي، يمكن اتغيرت.',[['#/trapdict','قاموس الفخاخ']],{title:'تمرين',icon:'search'});
    const ids=paidOnly((trapIdMap()[t.it]||[]).slice());
    if(!ids.length)return emptyScreen('مفيش عبارات للكلمة دي','لسه مفيش عبارة في بنك الأسئلة فيها «'+t.it+'».',[['#/trapdict','قاموس الفخاخ']],{title:'تمرين',icon:'search'});
    const run=pick(ids,Math.min(20,ids.length));
@@ -2304,7 +2304,7 @@ R.p=(a,b,c)=>{
   if(a==='q'){const i=QI[+b];
     if(i!==undefined&&!canSeeQ(Q[i]))return paywall('السؤال ده في النسخة الكاملة','الفصل '+Q[i][1]+' مقفول. الفصل الأول مجاني بالكامل.');
     if(i!==undefined)return startPractice([i],{title:'سؤال',sub:'الفصل '+Q[i][1]});
-    return emptyScreen('اللينك ده قديم','السؤال اللي في اللينك اتغيّر في نسخة بنك الأسئلة الجديدة. اختار من اللي متاح دلوقتي.',[['#/study','كل الفصول'],['#/quiz','اختبر نفسك']],{title:'سؤال',icon:'list'})}
+    return emptyScreen('اللينك ده قديم','السؤال اللي في اللينك اتغير في نسخة بنك الأسئلة الجديدة. اختار من اللي متاح دلوقتي.',[['#/study','كل الفصول'],['#/quiz','اختبر نفسك']],{title:'سؤال',icon:'list'})}
   if(!PR){location.hash='#/study';return}
   prRender();
 };
@@ -2367,15 +2367,15 @@ function explainHTML(q){
   const rows=[];
   for(const p of x.ph)rows.push(`<div class="exp-r"><b>${esc(p.it)}</b><span>${esc(p.ar)}${p.why?' — '+esc(p.why):''}</span></div>`);
   for(const w of x.terms)rows.push(`<div class="exp-r"><b>${esc(w.it)}</b><span>${esc(w.ar)}</span></div>`);
-  return `<div class="expwhy">جواب العبارة دي <b>${q[2]?'VERO':'FALSO'}</b> — ${q[2]?'صياغتها مظبوطة زي ما هي.':'فيها حاجة في صياغتها مخلّياها غلط.'}</div>
+  return `<div class="expwhy">جواب العبارة دي <b>${q[2]?'VERO':'FALSO'}</b> — ${q[2]?'صياغتها مظبوطة زي ما هي.':'فيها حاجة في صياغتها مخلياها غلط.'}</div>
     ${rows.length?`<div class="exp-k">كلمات بتحكم في الإجابة</div>${rows.join('')}`:''}
     ${x.rule?`<div class="exp-k">القاعدة اللي بتغطي العبارة</div><div class="exp-rule"><b>${esc(x.rule.h)}</b><br>${esc(x.rule.ar)}</div>`:''}
     ${x.trap?`<div class="exp-trap"><b>فخ: «${esc(x.trap.it)}»</b> — ${esc(x.trap.why)} <span style="opacity:.75">(${x.trap.rate}% بيغلطوا هنا)</span></div>`:''}
-    ${x.rep?`<div class="exp-k">العبارة دي في البنك</div><div class="exp-rule">بتتكرر <b>${x.rep.count||1}</b> مرة، وجوابها ${x.rep.ans==='MIX'?'مش ثابت — بيتغير من صيغة لصيغة':(x.rep.ans==='VERO'?'VERO دايمًا':'FALSO دايمًا')}.</div>`:''}`;
+    ${x.rep?`<div class="exp-k">العبارة دي في البنك</div><div class="exp-rule">بتتكرر <b>${x.rep.count||1}</b> مرة، وجوابها ${x.rep.ans==='MIX'?'مش ثابت — بيتغير من صيغة لصيغة':(x.rep.ans==='VERO'?'VERO دايما':'FALSO دايما')}.</div>`:''}`;
 }
 function explainText(q){
   const x=explainFor(q);
-  let s='الإجابة '+(q[2]?'صح':'غلط')+'. '+(q[2]?'صياغتها مظبوطة زي ما هي.':'فيها حاجة في صياغتها مخلّياها غلط.');
+  let s='الإجابة '+(q[2]?'صح':'غلط')+'. '+(q[2]?'صياغتها مظبوطة زي ما هي.':'فيها حاجة في صياغتها مخلياها غلط.');
   if(x.terms&&x.terms.length)s+=' الكلمات اللي بتحكم في الإجابة: '+x.terms.map(t=>t.it+'، معناها '+t.ar).join('؛ ')+'.';
   if(x.rule)s+=' القاعدة: '+x.rule.h+'، '+x.rule.ar+'.';
   if(x.trap)s+=' خد بالك من الفخ «'+x.trap.it+'»: '+x.trap.why+'.';
@@ -2576,7 +2576,7 @@ function sceneHTML(q,key){
   const latin=sc.k==='speed'?(sc.v+' km/h'):(t?t.it:'');
   const arab=sc.k==='speed'?(sc.no?'مش مسموح':'السرعة القصوى'):(t?String(t.ar).replace(/\s*\([^)]*\)\s*$/,'').trim():'');
   const cap=SC_CAP[sc.k]||'';
-  return `<button class="qfigwrap" onclick="zoomFig(${key})" aria-label="كبّر الرسم"><div class="qscene">${sceneSVG(sc)}</div><span class="zmag">${ic('search')}</span></button><div class="qscene-cap">${latin?`<b>${esc(latin)}</b>`:`<b>${esc(cap)}</b>`}${arab?`<span>${esc(arab)}</span>`:''}</div>`;
+  return `<button class="qfigwrap" onclick="zoomFig(${key})" aria-label="كبر الرسم"><div class="qscene">${sceneSVG(sc)}</div><span class="zmag">${ic('search')}</span></button><div class="qscene-cap">${latin?`<b>${esc(latin)}</b>`:`<b>${esc(cap)}</b>`}${arab?`<span>${esc(arab)}</span>`:''}</div>`;
 }
 function stmtStyle(t){const L=String(t||'').length;const fs=L>260?17:L>170?19:21;return 'font-size:'+fs+'px;line-height:1.8;margin-top:4px'}
 function prRender(){
@@ -2604,7 +2604,7 @@ function prRender(){
 
     <div class="qcard2">
       <button class="qsay" data-sayid="${q[0]}" data-say="${esc(q[4])}" data-lang="it" aria-label="اسمع الإيطالي" title="اسمع الإيطالي">${ic('speaker')}</button>
-      ${q[3]>=0?`<button class="qfigwrap" onclick="zoomFig(${id})" aria-label="كبّر الصورة"><img class="qfig" src="${IMG(q[3])}" alt=""><span class="zmag">${ic('search')}</span></button>`:''}
+      ${q[3]>=0?`<button class="qfigwrap" onclick="zoomFig(${id})" aria-label="كبر الصورة"><img class="qfig" src="${IMG(q[3])}" alt=""><span class="zmag">${ic('search')}</span></button>`:''}
       <div class="qstmt stmt" data-sent="${esc(q[4])}"${q[3]>=0?'':` style="${stmtStyle(q[4])}"`}>${stmtHTML(q[4])}</div>
       ${(()=>{const tl=trapList(q[4]);return tl.length?`<div class="traprow">${tl.map(x=>`<button onclick="openTrap('${esc(x.it)}')"><b>${esc(x.it)}</b><span>${esc(x.ar)}</span></button>`).join('')}</div>`:''})()}
       <div class="qrow2">
@@ -2681,8 +2681,8 @@ window.prNext=()=>{
   if(PR.i>=PR.ids.length)return prEnd();
   PR.tr=false; prRender();
 };
-window.prQuit=()=>{sheet(`<h2>عايز تخرج من التمرين؟</h2><p class="sub">تقدّمك محفوظ على الجهاز، هتكمل من نفس المكان بعدين.</p>
-  <div class="grid2" style="margin-top:16px"><button class="btn out" onclick="closeSheet()">كمّل</button>
+window.prQuit=()=>{sheet(`<h2>عايز تخرج من التمرين؟</h2><p class="sub">تقدمك محفوظ على الجهاز، هتكمل من نفس المكان بعدين.</p>
+  <div class="grid2" style="margin-top:16px"><button class="btn out" onclick="closeSheet()">كمل</button>
   <a class="btn pri" href="#/study" onclick="closeSheet()">خروج</a></div>`)};
 function prEnd(){
   clearInterval(window._qzt);
@@ -2695,11 +2695,11 @@ function prEnd(){
     <div class="card" style="text-align:center;padding:24px 18px">
       ${gauge(pct)}
       <h2 style="margin-top:10px">${PR.right} من ${t}</h2>
-      <div class="sub">ده تمرين مصغّر، مش نتيجة رسمية. الامتحان الحقيقي 30 عبارة والنجاح بـ3 أخطاء أو أقل.</div>
+      <div class="sub">ده تمرين مصغر، مش نتيجة رسمية. الامتحان الحقيقي 30 عبارة والنجاح بـ3 أخطاء أو أقل.</div>
       <div style="margin-top:16px">
         ${isPaid()?`<a class="btn amb" href="#/exam">ابدأ الامتحان الكامل · 30 عبارة</a>`
                   :`<a class="btn amb" href="#/full">افتح الامتحان الكامل · ${PRICE} يورو</a>`}
-        <button class="btn out" style="margin-top:10px" onclick="startPreview()">جرّب 10 تانيين</button>
+        <button class="btn out" style="margin-top:10px" onclick="startPreview()">جرب 10 تانيين</button>
         <a class="btn ghost" style="margin-top:10px" href="#/ch/1">الفصل الأول مجاني</a>
       </div>
     </div>`;
@@ -2719,7 +2719,7 @@ function prEnd(){
       <a class="btn amb" style="margin-top:12px" href="#/full">${PRICE?'افتح الـ24 فصل بـ'+PRICE+' يورو':'افتح الـ24 فصل'}</a>
       <a class="btn ghost" style="margin-top:8px" href="#/ch/1">راجع الفصل الأول تاني</a>
     </div>`;
-  } else next=`<a class="btn amb" href="#/study">كمّل فصل تاني ${ic('next')}</a>`;
+  } else next=`<a class="btn amb" href="#/study">كمل فصل تاني ${ic('next')}</a>`;
   TITLE='النتيجة'; bar('النتيجة',PR.opt.sub||'',true);
   $('#app').innerHTML=`
   <div class="card" style="text-align:center;padding:24px 18px">
@@ -2804,13 +2804,13 @@ R.exam=(a)=>{
     ${paid?`<div class="sub" style="margin-top:10px;font-size:14.5px">خلصت ${sat} من ${PAPER_N} ورقة.</div>`:''}
   </div>
   <div class="card" style="margin-top:12px">
-    <div class="sub" style="font-size:15px;line-height:26px">${paid?'قواعد الجلسة':'قواعد الامتحان الحقيقي'}: 30 عبارة <span dir="ltr">VERO / FALSO</span> موزّعة على الـ25 فصل زي الامتحان الحقيقي، و20 دقيقة تبدأ من أول سؤال. النتيجة <span dir="ltr">PROMOSSO</span> لو أخطاءك 3 أو أقل، و<span dir="ltr">RESPINTO</span> لو وصلت 4 أخطاء. الأسئلة إيطالي بس، زي الامتحان.</div>
+    <div class="sub" style="font-size:15px;line-height:26px">${paid?'قواعد الجلسة':'قواعد الامتحان الحقيقي'}: 30 عبارة <span dir="ltr">VERO / FALSO</span> موزعة على الـ25 فصل زي الامتحان الحقيقي، و20 دقيقة تبدأ من أول سؤال. النتيجة <span dir="ltr">PROMOSSO</span> لو أخطاءك 3 أو أقل، و<span dir="ltr">RESPINTO</span> لو وصلت 4 أخطاء. الأسئلة إيطالي بس، زي الامتحان.</div>
   </div>
   ${paid?'':`<div class="card" id="tour-exam" style="margin-top:12px">
-    <div style="display:flex;align-items:center;gap:10px">${ic('zap')}<b style="font-size:15.5px">جرّب من غير فلوس</b></div>
+    <div style="display:flex;align-items:center;gap:10px">${ic('zap')}<b style="font-size:15.5px">جرب من غير فلوس</b></div>
     <div class="sub" style="font-size:15.5px;line-height:25px;margin-top:6px">10 عبارات من الفصل الأول، تصحيح في الآخر. مش نتيجة رسمية، بس تشوف شكل الامتحان.</div>
     <button class="btn amb" style="margin-top:12px" onclick="startPreview()">${ic('play')}ابدأ التجربة · 10 عبارات</button>
-    <a class="btn ghost" style="margin-top:8px" href="#/ch/1">جرّب الفصل الأول مجانًا</a>
+    <a class="btn ghost" style="margin-top:8px" href="#/ch/1">جرب الفصل الأول مجانا</a>
   </div>`}
   ${last.length?`<div class="sec"><h2>آخر المحاولات</h2><a href="#/stats">كل الإحصائيات ›</a></div>
   <div class="rows">${last.map(h=>`<div class="rw"><span class="ic">${ic(h.err<=3?'check':'x')}</span>
@@ -2818,7 +2818,7 @@ R.exam=(a)=>{
     <span class="num" style="color:${h.err<=3?'var(--ok)':'var(--red)'}">${h.err} أخطاء</span></div>`).join('')}</div>`:''}
   <div class="card" style="margin-top:12px">
     <div style="display:flex;align-items:center;gap:10px">${ic('headphones')}<b style="font-size:15px">قراءة الأسئلة بالإيطالي</b></div>
-    <div class="sub" style="font-size:15.5px;margin-top:6px">في الامتحان الحقيقي ممكن تطلب من اللجنة تقرألك السؤال. درّب ودنك من دلوقتي.</div>
+    <div class="sub" style="font-size:15.5px;margin-top:6px">في الامتحان الحقيقي ممكن تطلب من اللجنة تقرألك السؤال. درب ودنك من دلوقتي.</div>
     <button class="btn out" style="margin-top:12px" data-say="Il segnale raffigurato preavvisa un dosso" data-lang="it">${ic('speaker')}اسمع مثال</button>
   </div>`;
 };
@@ -2830,7 +2830,7 @@ R.papers=()=>{
   $('#app').innerHTML=`
   <div class="card">
     <h2>${PAPER_N} ورقة امتحان</h2>
-    <div class="sub" style="margin-top:6px">كل ورقة 30 عبارة اتسحبت مرة واحدة من بنك الوزارة بقواعد الامتحان الحقيقي، ومرقّمة من 1 لـ100 عشان تعيد نفس الورقة وتقارن.</div>
+    <div class="sub" style="margin-top:6px">كل ورقة 30 عبارة اتسحبت مرة واحدة من بنك الوزارة بقواعد الامتحان الحقيقي، ومرقمة من 1 لـ100 عشان تعيد نفس الورقة وتقارن.</div>
     <div class="sub" style="margin-top:8px;font-size:14.5px">خلصت ${sat} من ${PAPER_N} · النجاح بـ3 أخطاء أو أقل</div>
   </div>
   <div class="card" style="margin-top:12px">
@@ -2933,7 +2933,7 @@ function exRun(){
   <div class="sec"><h2>خريطة الأسئلة</h2><span class="sub" style="font-size:15.5px">${EX.ans.filter(v=>v!==undefined).length}/${EX.ids.length} متجاوب</span></div>
   <div class="tiles">${EX.ids.map((id,k)=>`<button class="tile ${EX.ans[k]!==undefined?'ans':''} ${k===EX.i?'cur':''}" onclick="exGo(${k})">${k+1}</button>`).join('')}</div>
   <div class="legend"><span><i class="ans"></i>متجاوب</span><span><i></i>لسه</span><span><i class="cur"></i>الحالي</span></div>`;
-  $('#stick').innerHTML=`<div class="sticky"><button class="btn amb" onclick="exSubmit()">سلّم الامتحان</button></div>`;
+  $('#stick').innerHTML=`<div class="sticky"><button class="btn amb" onclick="exSubmit()">سلم الامتحان</button></div>`;
   clearInterval(window._tm);
   window._tm=setInterval(()=>{const t=$('#tm');if(!t||!EX||!EX.running){clearInterval(window._tm);return}
     const l=EX.end-Date.now();t.textContent=fmt(l);
@@ -2944,13 +2944,13 @@ window.exPrev=()=>{if(EX.i>0){EX.i--;exRun()}};
 window.exNext=()=>{if(EX.i<EX.ids.length-1){EX.i++;exRun()}};
 window.exGo=(k)=>{EX.i=k;exRun()};
 window.exQuit=()=>{sheet(`<h2>عايز تخرج من الامتحان؟</h2><p class="sub">لو خرجت المحاولة دي مش هتتحسب.</p>
-  <div class="grid2" style="margin-top:16px"><button class="btn out" onclick="closeSheet()">كمّل</button>
+  <div class="grid2" style="margin-top:16px"><button class="btn out" onclick="closeSheet()">كمل</button>
   <a class="btn pri" href="#/exam" onclick="closeSheet();EX=null">خروج</a></div>`)};
 window.exSubmit=()=>{
   const left=EX.ans.filter(v=>v===undefined).length;
-  sheet(`<h2>تسلّم الامتحان؟</h2><p class="sub">${left?`فاضل ${left} سؤال مش متجاوب، وبيتحسبوا غلط.`:'جاوبت على كل الأسئلة.'}</p>
+  sheet(`<h2>تسلم الامتحان؟</h2><p class="sub">${left?`فاضل ${left} سؤال مش متجاوب، وبيتحسبوا غلط.`:'جاوبت على كل الأسئلة.'}</p>
   <div class="grid2" style="margin-top:16px"><button class="btn out" onclick="closeSheet()">راجع تاني</button>
-  <button class="btn amb" onclick="closeSheet();exFinish()">سلّم</button></div>`)};
+  <button class="btn amb" onclick="closeSheet();exFinish()">سلم</button></div>`)};
 function exFinish(){
   clearInterval(window._tm);
   const used=Math.min(20*60*1000,Date.now()-EX.start);
@@ -3027,7 +3027,7 @@ R.gloss=(n)=>{
   const kind=window._glk||'all';
   const head=kind==='trap'?'كلمات الفخ':(all?'كل الكلمات':(ch===0?'كلمات عامة':('كلمات الباب '+ch)));
   const line=kind==='trap'?PROD.traps+' كلمة بتقلب جواب العبارة لو اتلغبطت — كام عبارة فيها وكام واحدة جوابها خاطئ.'
-    :(all?PROD.dict.toLocaleString('en')+' كلمة إيطالية بمعناها بالمصري، موزّعة على '+PROD.chapters+' باب.'
+    :(all?PROD.dict.toLocaleString('en')+' كلمة إيطالية بمعناها بالمصري، موزعة على '+PROD.chapters+' باب.'
       :(ch===0?'كلمات مش مستخدمة في الـ'+PROD.statements.toLocaleString('en-US')+' عبارة الرسمية — في القاموس بس.'
               :esc((CHM[ch]||{}).ar||'')+' · '+total+' كلمة.'));
   TITLE='القاموس';
@@ -3041,7 +3041,7 @@ R.gloss=(n)=>{
       <button class="pillbtn ${kind==='all'?'on':''}" onclick="glKind('all')">كل الكلمات</button>
       <button class="pillbtn ${kind==='trap'?'on':''}" onclick="glKind('trap')">كلمات الفخ${paid?'':' '+ic('lock')}</button>
       <span class="sep"></span>
-      <button class="pillbtn ${window._gls==='az'?'':'on'}" onclick="glSort('freq')">الأكثر تكرارًا</button>
+      <button class="pillbtn ${window._gls==='az'?'':'on'}" onclick="glSort('freq')">الأكثر تكرارا</button>
       <button class="pillbtn ${window._gls==='az'?'on':''}" onclick="glSort('az')">أبجدي</button>
     </div>
     ${kind==='trap'?'':`<div class="chfilters" style="margin-top:8px">
@@ -3092,7 +3092,7 @@ window.glRender=(more)=>{
     ||'<div class="empty">مفيش كلمة بالبحث ده</div>';
   if(!list.length&&q&&ch!==-1){
     $('#gl').insertAdjacentHTML('beforeend', isPaid()
-      ? `<button class="btn ghost" style="margin:14px 0" onclick="glCh(-1)">دوّر في كل الأبواب</button>`
+      ? `<button class="btn ghost" style="margin:14px 0" onclick="glCh(-1)">دور في كل الأبواب</button>`
       : `<a class="btn amb" style="margin:14px 0" href="#/full">الكلمة دي مش في كلمات الباب الأول · شوف الأبواب التانية</a>`);
   }
   if(gtotal>list.length)$('#gl').insertAdjacentHTML('beforeend',
@@ -3126,7 +3126,7 @@ R.trapdict=()=>{
       <div class="trapwhy" style="font-size:15.5px">${esc(t.why)}</div>
       <div class="chips" style="margin-top:10px"><span class="chip amber">${arCnt(t.n)}</span>
         <span class="chip">${t.rate}% إجابتهم <bdi>FALSO</bdi></span></div>
-      <a class="btn amb" style="margin-top:12px" href="#/p/trap/${encodeURIComponent(t.it)}">اتمرّن على ${arCnt(t.n)} فيها الكلمة</a></div>`).join('')}`;
+      <a class="btn amb" style="margin-top:12px" href="#/p/trap/${encodeURIComponent(t.it)}">اتمرن على ${arCnt(t.n)} فيها الكلمة</a></div>`).join('')}`;
 };
 /* ================= SEARCH ================= */
 R.search=(q)=>{
@@ -3141,7 +3141,7 @@ R.search=(q)=>{
 window.srLive=(v)=>{
   clearTimeout(window._srT);
   const t=String(v||'').trim();
-  const h=$('#srh'); if(h)h.textContent=t?'بيدوّر على «'+t+'» …':'النتايج بتظهر وأنت بتكتب';
+  const h=$('#srh'); if(h)h.textContent=t?'بيدور على «'+t+'» …':'النتايج بتظهر وأنت بتكتب';
   window._srT=setTimeout(()=>{srRender(t);
     const u='#/search/'+(t?encodeURIComponent(t):'');
     if(location.hash!==u)try{history.replaceState(null,'',u)}catch(e){}
@@ -3153,7 +3153,7 @@ window.srRender=(term)=>{
   const low=String(term||'').trim().toLowerCase();
   const box=$('#sr');
   if(!low){box.innerHTML=`<div class="empty2"><div class="ic">${ic('search')}</div>
-      <b>دوّر على أي عبارة من الـ7020</b>
+      <b>دور على أي عبارة من الـ7020</b>
       <div class="sub">اكتب كلمة إيطالية زي <bdi>semaforo</bdi>، أو عربية زي «إشارة».</div>
       <div class="chips" style="justify-content:center;margin-top:14px">
         ${['semaforo','dosso','precedenza','sosta','patente'].map(w=>`<a class="chip" href="#/search/${w}">${w}</a>`).join('')}
@@ -3165,7 +3165,7 @@ window.srRender=(term)=>{
     if(hits.length<40)hits.push(i)}
   const lockNote=hidden?`<a class="card" href="#/full" style="display:block;padding:14px;margin-bottom:10px;border:1px solid var(--amber)">
       <b style="font-size:15.5px">فيه ${hidden} نتيجة كمان في الفصول المدفوعة</b>
-      <div class="sub" style="margin-top:4px;font-size:15px">المجاني بيدوّر في الفصل الأول بس. النسخة الكاملة بتفتح الـ24 فصل الباقيين.</div></a>`:'';
+      <div class="sub" style="margin-top:4px;font-size:15px">المجاني بيدور في الفصل الأول بس. النسخة الكاملة بتفتح الـ24 فصل الباقيين.</div></a>`:'';
   box.innerHTML=(hits.length?hits.map(i=>{const qq=Q[i];
     return `<a class="card" href="#/p/q/${qq[0]}" style="display:block;padding:14px;margin-bottom:10px">
       <div class="chips" style="margin-bottom:8px"><span class="chip">الفصل ${qq[1]}</span>
@@ -3173,11 +3173,11 @@ window.srRender=(term)=>{
       <div class="stmt" style="font-size:15px;line-height:25px">${esc(qq[4])}</div>
       <div class="sub" style="margin-top:6px;font-size:15.5px">${esc(qq[5])}</div></a>`}).join('')
     :`<div class="empty2"><div class="ic">${ic('search')}</div><b>مفيش نتايج لـ«${esc(term)}»</b>
-      <div class="sub">جرّب كلمة أقصر، أو دوّر بالإيطالي.</div></div>`)+lockNote;
+      <div class="sub">جرب كلمة أقصر، أو دور بالإيطالي.</div></div>`)+lockNote;
 };
 /* ================= STATS ================= */
 R.stats=()=>{
-  TITLE='تقدّمي'; bar('تقدّمي','');
+  TITLE='تقدمي'; bar('تقدمي','');
   const st=allStat(), ex=S.exams.slice(-10);
   if(!st.a&&!S.exams.length){
     $('#app').innerHTML=`<div class="card" style="text-align:center;padding:26px 18px">
@@ -3255,19 +3255,19 @@ R.settings=()=>{
         ${[0.6,0.75,0.85,1,1.15,1.3].map(r=>`<option value="${r}" ${Math.abs(r-S.rate)<0.01?'selected':''}>${r}×</option>`).join('')}</select></div>
   </div>
 
-  <div class="sec"><h2>حفظ التقدّم</h2></div>
+  <div class="sec"><h2>حفظ التقدم</h2></div>
   <div class="card">
-    <div class="sub" style="font-size:15.5px;line-height:24px">تقدّمك محفوظ على الجهاز. نزّل نسخة لو غيّرت الموبايل، وارجعها من الملف.</div>
+    <div class="sub" style="font-size:15.5px;line-height:24px">تقدمك محفوظ على الجهاز. نزل نسخة لو غيرت الموبايل، وارجعها من الملف.</div>
     <div class="grid2" style="margin-top:12px">
-      <button class="btn out" onclick="backup()">نزّل نسخة</button>
-      <button class="btn out" onclick="restore()">رجّع نسخة</button></div>
+      <button class="btn out" onclick="backup()">نزل نسخة</button>
+      <button class="btn out" onclick="restore()">رجع نسخة</button></div>
   </div>
 
   <div class="sec"><h2>النسخة</h2></div>
   <div class="card" id="tour-full">
     <div class="toggle" style="border-bottom:0">
-      <div class="t"><b>Patente B</b><small>${paid?('النسخة الكاملة مفعّلة على الجهاز ده'+(keyMask?(' · كود ينتهي بـ '+keyMask):'')):'الفصل الأول بس. الباقي بيتفتح بكود شراء واحد.'}</small></div>
-      <span class="chip ${paid?'ok':'red'}">${paid?'مفعّلة':'مقفولة'}</span></div>
+      <div class="t"><b>Patente B</b><small>${paid?('النسخة الكاملة مفعلة على الجهاز ده'+(keyMask?(' · كود ينتهي بـ '+keyMask):'')):'الفصل الأول بس. الباقي بيتفتح بكود شراء واحد.'}</small></div>
+      <span class="chip ${paid?'ok':'red'}">${paid?'مفعلة':'مقفولة'}</span></div>
     <button class="btn out" style="margin-top:12px" onclick="restorePurchase()">استرجاع المشتريات</button>
     ${paid?'':`<button class="btn amb" style="margin-top:8px" onclick="buySheet()">افتح النسخة الكاملة · ${PRICE}€</button>
     <button class="btn out" style="margin-top:8px" onclick="keySheet()">عندي كود شراء</button>`}
@@ -3277,39 +3277,39 @@ R.settings=()=>{
   <div class="card">
     <div class="toggle"><div class="t"><b>الجولة السريعة</b><small>شوف شرح التطبيق تاني من الأول</small></div>
       <button class="btn out" style="width:auto;min-width:96px" onclick="tourStart()">ابدأها</button></div>
-    <div class="toggle" style="border-bottom:0"><div class="t"><b>مسح التقدّم والأخطاء</b><small>بيرجّع التطبيق زي أول مرة</small></div>
+    <div class="toggle" style="border-bottom:0"><div class="t"><b>مسح التقدم والأخطاء</b><small>بيرجع التطبيق زي أول مرة</small></div>
       <button class="btn out" style="width:auto;min-width:96px;color:var(--red)" onclick="resetAll()">امسح</button></div>
   </div>
 
   <div class="sec"><h2>عن التطبيق</h2><a href="#/about">التفاصيل ›</a></div>
   <div class="rows">
     <div class="rw"><span class="tx"><b>الرخصة المتاحة</b><small>Patente B</small></span></div>
-    <div class="rw"><span class="tx"><b>آخر تحديث للبنك</b><small>محدّث سبتمبر 2026</small></span></div>
+    <div class="rw"><span class="tx"><b>آخر تحديث للبنك</b><small>محدث سبتمبر 2026</small></span></div>
     <div class="rw"><span class="tx"><b>المصدر</b><small>وزارة البنية التحتية والنقل — بوابة السائق</small></span></div>
-    <div class="rw"><span class="tx"><b>الإصدار</b><small>${APP_VER} · ${(navigator.serviceWorker&&navigator.serviceWorker.controller)?'التطبيق محدّث':'من غير كاش'}</small></span></div>
+    <div class="rw"><span class="tx"><b>الإصدار</b><small>${APP_VER} · ${(navigator.serviceWorker&&navigator.serviceWorker.controller)?'التطبيق محدث':'من غير كاش'}</small></span></div>
   </div>
   <div class="foot">${APP_VER} · الفصل الأول مجاني · الباقي ${PRICE} يورو مرة واحدة</div>`;
 };
-window.planHelp=()=>sheet('<h2>خطة المذاكرة</h2><p class="sub" style="font-size:15.5px;line-height:26px">هدف النهارده هو عدد الأسئلة اللي بتحلها في اليوم، وبيظهر في الرئيسية مع اللي فاضل منه. وميعاد الامتحان بنحسب عليه وتيرة المراجعة، فكل ما تقرّب بنزوّد الأسئلة اللي بترجعلك من اللي غلطت فيه.</p>');
+window.planHelp=()=>sheet('<h2>خطة المذاكرة</h2><p class="sub" style="font-size:15.5px;line-height:26px">هدف النهارده هو عدد الأسئلة اللي بتحلها في اليوم، وبيظهر في الرئيسية مع اللي فاضل منه. وميعاد الامتحان بنحسب عليه وتيرة المراجعة، فكل ما تقرب بنزود الأسئلة اللي بترجعلك من اللي غلطت فيه.</p>');
 window.restorePurchase=()=>{
   const E=window.PIT_ENT||{};
   if(!E.token){
-    return sheet('<h2>مفيش عملية شراء على الجهاز ده</h2><p class="sub" style="font-size:15.5px;line-height:26px">لو اشتريت على جهاز تاني، فعّل الكود هنا وهتلاقي النسخة الكاملة مفتوحة.</p>'
+    return sheet('<h2>مفيش عملية شراء على الجهاز ده</h2><p class="sub" style="font-size:15.5px;line-height:26px">لو اشتريت على جهاز تاني، فعل الكود هنا وهتلاقي النسخة الكاملة مفتوحة.</p>'
       +'<button class="btn amb" style="margin-top:12px" onclick="closeSheet();keySheet()">عندي كود شراء</button>');
   }
   sheet('<h2>بنتأكد من الشراء…</h2><p class="sub">لحظة واحدة.</p>');
   let done=false;
   const finish=(ok,msg)=>{if(done)return;done=true;
-    sheet('<h2>'+(ok?'النسخة الكاملة اتفعّلت':'معرفناش نتأكد')+'</h2><p class="sub" style="font-size:15.5px;line-height:26px">'+msg+'</p>'
+    sheet('<h2>'+(ok?'النسخة الكاملة اتفعلت':'معرفناش نتأكد')+'</h2><p class="sub" style="font-size:15.5px;line-height:26px">'+msg+'</p>'
       +(ok?'':'<button class="btn out" style="margin-top:12px" onclick="closeSheet()">تمام</button>'));
     R.settings()};
   Promise.resolve(window.PIT_ENT_API.checkin()).then(function(){
     const ok=!!(window.PIT_ENT&&window.PIT_ENT.tier==='full');
-    finish(ok,ok?'السيرفر أكّد الترخيص على الجهاز ده.':'السيرفر رفض الترخيص ده. لو معاك كود شراء، فعّله من جديد.');
+    finish(ok,ok?'السيرفر أكد الترخيص على الجهاز ده.':'السيرفر رفض الترخيص ده. لو معاك كود شراء، فعله من جديد.');
   }).catch(function(){
-    finish(false,'النت مش شغال دلوقتي. جرّب تاني بعد شوية.');
+    finish(false,'النت مش شغال دلوقتي. جرب تاني بعد شوية.');
   });
-  setTimeout(function(){finish(false,'السيرفر مجاوبش. جرّب تاني بعد شوية.')},8000);
+  setTimeout(function(){finish(false,'السيرفر مجاوبش. جرب تاني بعد شوية.')},8000);
 };
 window.setOpt=(k,v)=>{S[k]=v;save();R.settings()};
 window.backup=()=>{
@@ -3322,7 +3322,7 @@ window.restore=()=>{
     r.onload=()=>{try{const keep=!!S.paid;S=Object.assign(S,JSON.parse(r.result));S.paid=keep;save();R.settings()}catch(e){alert('الملف مش سليم')}};r.readAsText(f)};
   inp.click();
 };
-window.resetAll=()=>{sheet('<h2>تمسح كل تقدّمك؟</h2><p class="sub" style="font-size:15.5px;line-height:26px">هيتشال كل حاجة: إجاباتك، أخطاؤك، إحصائياتك، ونتايج الامتحانات والأوراق. مش بنقدر نرجّعها.</p><div class="grid2" style="margin-top:16px"><button class="btn pri" onclick="closeSheet()">لا، رجّعني</button><button class="btn out" style="color:var(--red)" onclick="closeSheet();resetDo()">امسح كل حاجة</button></div>')};
+window.resetAll=()=>{sheet('<h2>تمسح كل تقدمك؟</h2><p class="sub" style="font-size:15.5px;line-height:26px">هيتشال كل حاجة: إجاباتك، أخطاؤك، إحصائياتك، ونتايج الامتحانات والأوراق. مش بنقدر نرجعها.</p><div class="grid2" style="margin-top:16px"><button class="btn pri" onclick="closeSheet()">لا، رجعني</button><button class="btn out" style="color:var(--red)" onclick="closeSheet();resetDo()">امسح كل حاجة</button></div>')};
 window.resetDo=()=>{const keepPaid=!!S.paid;S={ans:{},seen:{},wrongN:{},flag:{},exams:[],papers:{},part:{},goal:40,examDate:'',listen:false,rate:0.85,paid:keepPaid,today:{d:'',n:0},streak:{d:'',days:0}};save();location.hash='#/home'};
 /* ================= ABOUT / FULL ================= */
 R.about=()=>{
@@ -3334,8 +3334,8 @@ R.about=()=>{
     <div class="sub">شرح وأسئلة بالمصري لامتحان الرخصة الإيطالية B</div>
   </div>
   <div class="rows" style="margin-top:12px">
-    <div class="rw"><span class="tx"><b>الإصدار</b><small>${APP_VER} · بنك محدّث سبتمبر 2026</small></span></div>
-    <div class="rw"><span class="tx"><b>بنك الأسئلة</b><small>محدّث سبتمبر 2026</small></span></div>
+    <div class="rw"><span class="tx"><b>الإصدار</b><small>${APP_VER} · بنك محدث سبتمبر 2026</small></span></div>
+    <div class="rw"><span class="tx"><b>بنك الأسئلة</b><small>محدث سبتمبر 2026</small></span></div>
     <div class="rw"><span class="tx"><b>عدد العبارات</b><small>${PROD.statements.toLocaleString('en-US')} عبارة · ${PROD.chapters} فصل</small></span></div>
   </div>
   <div class="card" style="margin-top:12px"><b style="font-size:15px">الأسئلة جاية منين؟</b>
@@ -3343,7 +3343,7 @@ R.about=()=>{
   <div class="card" style="margin-top:12px"><b style="font-size:15px">شروط الاستخدام</b>
     <div class="sub" style="margin-top:6px;font-size:15px">إيه اللي بياخده المشتري، ومدة الوصول، وإن الجهاز الواحد ليه تفعيل واحد.</div></div>
   <div class="card" style="margin-top:12px"><b style="font-size:15px">الخصوصية</b>
-    <div class="sub" style="margin-top:6px;font-size:15px">التطبيق بيحفظ تقدّمك على الجهاز نفسه، ومفيش حساب ومفيش بيانات بتتبعت لحد دلوقتي.</div></div>
+    <div class="sub" style="margin-top:6px;font-size:15px">التطبيق بيحفظ تقدمك على الجهاز نفسه، ومفيش حساب ومفيش بيانات بتتبعت لحد دلوقتي.</div></div>
   <div class="foot">${APP_VER} · الفصل الأول مجاني · الباقي ${PRICE} يورو مرة واحدة · بيشتغل أوفلاين</div>`;
 };
 R.full=()=>{
@@ -3355,7 +3355,7 @@ R.full=()=>{
     $('#app').innerHTML=`
     <div class="card lockcard">
       <div class="lockicon" style="background:var(--okt,#e8f5ee);color:var(--ok)">${ic('check')}</div>
-      <h2>النسخة الكاملة مفعّلة</h2>
+      <h2>النسخة الكاملة مفعلة</h2>
       <div class="sub" style="margin-top:6px;font-size:15.5px">كل الفصول والامتحان مفتوحين على الجهاز ده.</div>
       <div class="rows" style="margin-top:16px;text-align:right">
         ${gets.map(([i2,t])=>`<div class="rw" style="min-height:46px"><span class="ic">${ic(i2)}</span><span class="tx"><b style="font-size:15.5px">${t}</b></span><span class="ic" style="color:var(--ok)">${ic('check')}</span></div>`).join('')}
@@ -3368,15 +3368,15 @@ R.full=()=>{
   <div class="card lockcard">
     <div class="lockicon">${ic('trophy')}</div>
     <h2>النسخة الكاملة تفتح كل حاجة</h2>
-    <div class="sub" style="margin-top:6px;font-size:15.5px">Patente IT · دفعة واحدة، مش اشتراك شهري. الفصل الأول مجاني بالكامل عشان تجرّب قبل ما تدفع.</div>
+    <div class="sub" style="margin-top:6px;font-size:15.5px">Patente IT · دفعة واحدة، مش اشتراك شهري. الفصل الأول مجاني بالكامل عشان تجرب قبل ما تدفع.</div>
     <div class="rows" style="margin-top:16px;text-align:right;border-radius:12px">
       ${gets.map(([i2,t])=>`<div class="rw" style="min-height:46px"><span class="ic">${ic(i2)}</span><span class="tx"><b style="font-size:15.5px">${t}</b></span><span class="ic" style="color:var(--ok)">${ic('check')}</span></div>`).join('')}
     </div>
     <div class="pricebox"><span class="pnum">${PRICE?PRICE+' €':'—'}</span>
-      <span class="plab">${PRICE?'دفعة واحدة، مدى الحياة':'السعر بيتحدد قريبًا'}</span></div>
-    <button class="btn amb" style="margin-top:10px" onclick="buySheet()">${PRICE?'اشترِ النسخة الكاملة · '+PRICE+' يورو':'الدفع لسه مش متاح'}</button>
+      <span class="plab">${PRICE?'دفعة واحدة، مدى الحياة':'السعر بيتحدد قريبا'}</span></div>
+    <button class="btn amb" style="margin-top:10px" onclick="buySheet()">${PRICE?'اشتر النسخة الكاملة · '+PRICE+' يورو':'الدفع لسه مش متاح'}</button>
     <div class="foot" style="margin-top:8px">الدفع لسه مش متاح — بيتفتح أول ما يبقى جاهز.</div>
-    <a class="btn ghost" style="margin-top:8px" href="#/ch/1">جرّب الفصل الأول مجانًا</a>
+    <a class="btn ghost" style="margin-top:8px" href="#/ch/1">جرب الفصل الأول مجانا</a>
   </div>`;
 };
 
@@ -3398,7 +3398,7 @@ R.cards=()=>{
         <span class="chip">الفصل ${c[1]}</span></div>
     </div>
   </div>
-  <button class="btn out flipbtn" style="margin-top:14px;width:100%" onclick="flipCard()">${ic('refresh')}<span class="lbl">${CF?'رجّع العبارة':'اقلب البطاقة · شوف الترجمة'}</span></button>
+  <button class="btn out flipbtn" style="margin-top:14px;width:100%" onclick="flipCard()">${ic('refresh')}<span class="lbl">${CF?'رجع العبارة':'اقلب البطاقة · شوف الترجمة'}</span></button>
   <button class="btn out" style="margin-top:10px;width:100%" data-say="${esc(c[4])}" data-lang="it">${ic('speaker')}اسمع الجملة</button>
   <div class="grid2" style="margin-top:14px">
     <button class="btn out" onclick="cardStep(-1)">السابقة</button>
@@ -3409,12 +3409,12 @@ R.cards=()=>{
 };
 window.cardStep=(d)=>{const n=cardList().length||1;CI=(CI+d+n)%n;CF=false;R.cards()};
 window.flipCard=()=>{const f=document.querySelector('.flip');if(!f)return;CF=!CF;f.classList.toggle('on',CF);
-  const l=document.querySelector('.flipbtn .lbl');if(l)l.textContent=CF?'رجّع العبارة':'اقلب البطاقة · شوف الترجمة';};
+  const l=document.querySelector('.flipbtn .lbl');if(l)l.textContent=CF?'رجع العبارة':'اقلب البطاقة · شوف الترجمة';};
 R.videos=()=>{
   TITLE='الفيديوهات'; bar('فيديوهات الفصول','25 فيديو');
   const V=DATA.videos||[];
   $('#app').innerHTML=`<div class="card" style="padding:16px"><b style="font-size:16px">فيديوهات الفصول</b>
-    <div class="sub" style="margin-top:4px">فيديو قصير لكل فصل. بيتضاف تدريجيًا وبيظهر هنا لوحده.</div></div>
+    <div class="sub" style="margin-top:4px">فيديو قصير لكل فصل. بيتضاف تدريجيا وبيظهر هنا لوحده.</div></div>
   <div class="vgrid" style="margin-top:12px">${CH.map(c=>{const v=V.find(x=>x.ch===c.n)||{};
     const inner=`<div class="vn">الفصل ${c.n}</div><b>${esc(c.ar)}</b>
       <small>${v.src?'فيديو':'قيد الإنتاج · مش متاح'}</small>`;
@@ -3437,29 +3437,29 @@ R.licence=()=>{
   const steps=[
     ['الشهادة الطبية','certificato medico',
      'من طبيب معتمد، وبتفضل صالحة سنة. دي أول حاجة بتطلبها قبل أي خطوة تانية.',
-     'نفس اليوم غالبًا','بطاقة هوية سارية، والكود الضريبي (codice fiscale) لو معاك.'],
+     'نفس اليوم غالبا','بطاقة هوية سارية، والكود الضريبي (codice fiscale) لو معاك.'],
     ['طلب المدرسة','modulo TT 2112',
-     'بتسجّل في مدرسة تعليم قيادة وبتمضي الطلب، والمدرسة بتحجزلك الامتحان النظري.',
-     'التسجيل في نفس اليوم، والحجز عادةً من أسبوع لتلاتة','الشهادة الطبية + بطاقة الهوية + codice fiscale + صورتين.'],
+     'بتسجل في مدرسة تعليم قيادة وبتمضي الطلب، والمدرسة بتحجزلك الامتحان النظري.',
+     'التسجيل في نفس اليوم، والحجز عادة من أسبوع لتلاتة','الشهادة الطبية + بطاقة الهوية + codice fiscale + صورتين.'],
     ['الامتحان النظري','esame di teoria',
      '30 عبارة <bdi>VERO/FALSO</bdi>، 20 دقيقة، 3 أخطاء كحد أقصى. لو رسبت بتعيد بعد شهر.',
-     'بيحجزه لك المدرسة، عادةً من أسبوعين لأربعة','التسجيل يكون خلص. مفيش ورقة زيادة بتاخدها معاك.'],
+     'بيحجزه لك المدرسة، عادة من أسبوعين لأربعة','التسجيل يكون خلص. مفيش ورقة زيادة بتاخدها معاك.'],
     ['foglio rosa','تصريح التدريب',
-     'بيتاخد بعد النجاح في النظري، صالح 12 شهر، وبيمشّيك تتمرن مع مدرّب أو مع مرافق مؤهل.',
-     'بيطلع عادةً في أيام من بعد النتيجة','نجاح النظري. صلاحيته 12 شهر وبينتهي لوحده.'],
+     'بيتاخد بعد النجاح في النظري، صالح 12 شهر، وبيمشيك تتمرن مع مدرب أو مع مرافق مؤهل.',
+     'بيطلع عادة في أيام من بعد النتيجة','نجاح النظري. صلاحيته 12 شهر وبينتهي لوحده.'],
     ['8 ساعات مدرسة','8 ore di guida',
      'إجباري في مدرسة (<bdi>DM 294/2025</bdi>): <bdi>A</bdi> ساعتين، <bdi>B</bdi> تلاتة، <bdi>C</bdi> ساعتين، <bdi>D</bdi> ساعة، وبحد أقصى ساعتين في اليوم.',
-     'بتتحجز مع المدرسة، عادةً من أسبوع لتلاتة','الـfoglio rosa يكون طلع. مينفعش تبدأ قبله.'],
+     'بتتحجز مع المدرسة، عادة من أسبوع لتلاتة','الـfoglio rosa يكون طلع. مينفعش تبدأ قبله.'],
     ['الامتحان العملي','esame di pratica',
      'بعد الـ8 ساعات وبعد شهر على الأقل من <bdi>foglio&nbsp;rosa</bdi>. فحص العربية + القيادة في المدينة.',
-     'بيحجزه لك المدرسة، عادةً من أسبوعين لستة','الـ8 ساعات خلصت، وشهر كامل عدّى على الـfoglio rosa.'],
+     'بيحجزه لك المدرسة، عادة من أسبوعين لستة','الـ8 ساعات خلصت، وشهر كامل عدى على الـfoglio rosa.'],
     ['الرخصة','patente B',
      'بتطلع من <bdi>Motorizzazione</bdi>، وصالحة 10 سنين لحد ما توصل 50 سنة.',
-     'بتوصل عادةً في أسبوع أو اتنين، وبتسوق بورقة مؤقتة من أول يوم','نجاح الامتحان العملي. بعد كده التجديد بيختلف مع السن.']
+     'بتوصل عادة في أسبوع أو اتنين، وبتسوق بورقة مؤقتة من أول يوم','نجاح الامتحان العملي. بعد كده التجديد بيختلف مع السن.']
   ];
   $('#app').innerHTML=`
   <div class="card" style="padding:16px"><b style="font-size:16px">7 خطوات من الطبي للعملي</b>
-    <div class="sub" style="margin-top:4px">الترتيب هو ترتيب الوزارة، ومفيش خطوة بتتخطى اللي قبلها. التكلفة بتختلف من مدرسة للتانية (تقريبًا 300–600 يورو للمدرسة + رسوم).</div></div>
+    <div class="sub" style="margin-top:4px">الترتيب هو ترتيب الوزارة، ومفيش خطوة بتتخطى اللي قبلها. التكلفة بتختلف من مدرسة للتانية (تقريبا 300–600 يورو للمدرسة + رسوم).</div></div>
   ${steps.map((s,i)=>`<div class="card" style="margin-top:12px">
     <div style="display:flex;gap:12px;align-items:flex-start">
       <div class="badge" style="width:32px;height:32px;border-radius:999px;background:var(--pri);color:var(--onp);display:grid;place-items:center;font-family:Inter;font-weight:700;font-size:15.5px;flex:none">${i+1}</div>
@@ -3498,18 +3498,18 @@ function syncCta(r){
 /* ---- first open: welcome + tour ---- */
 const TOUR=[
  {r:'#/home',s:'.hAstats',t:'جاهزيتك للامتحان',b:'الدايرة دي محسوبة من دقة إجاباتك ونسبة اللي خلصته من البنك'},
- {r:'#/home',s:'.hActa',t:'كمّل من مكانك',b:'الزرار الدهبي بينقلك على الفصل اللي وقفت عنده'},
+ {r:'#/home',s:'.hActa',t:'كمل من مكانك',b:'الزرار الدهبي بينقلك على الفصل اللي وقفت عنده'},
  {r:'#/study',s:'#tour-chapters',t:'الفصول',b:'25 باب، والأول مفتوح بالكامل ومجاني'},
  {r:'#/gloss',s:'#tour-dict',t:'القاموس',b:'كل مصطلح بمعناه، وكلمات الفخ اللي بتتلغبط فيها'},
  {r:'#/settings',s:'#tour-listen',t:'الاستماع',b:'تسمع النطق قبل ما تحفظ'},
- {r:'#/exam',s:'#tour-exam',paidS:'#tour-exam-paid',t:'جرّب الامتحان',b:'10 عبارات من الفصل الأول، تصحيح في الآخر، من غير فلوس',
-  paidT:'جرّب الامتحان',paidB:'30 عبارة في 20 دقيقة، والنجاح بـ3 أخطاء أو أقل — نفس قواعد الوزارة'},
+ {r:'#/exam',s:'#tour-exam',paidS:'#tour-exam-paid',t:'جرب الامتحان',b:'10 عبارات من الفصل الأول، تصحيح في الآخر، من غير فلوس',
+  paidT:'جرب الامتحان',paidB:'30 عبارة في 20 دقيقة، والنجاح بـ3 أخطاء أو أقل — نفس قواعد الوزارة'},
  {r:'#/exam',s:'#tour-papers',t:'الأوراق',b:'100 ورقة، كل ورقة 30 عبارة بقواعد الوزارة',
   freeB:'100 ورقة، كل ورقة 30 عبارة بقواعد الوزارة. بتفتح في النسخة الكاملة.'},
  {r:'#/exam',s:'#tour-smart',t:'الورقة الذكية',b:'نصها من أضعف 5 أبواب عندك، والغلط بيتوزن 4 أضعاف',
   freeB:'نصها من أضعف 5 أبواب عندك، والغلط بيتوزن 4 أضعاف. بتفتح في النسخة الكاملة.'},
- {r:'#/exam',s:'#tabs',t:'التنقّل تحت',b:'أربع تابات ثابتة: الرئيسية، القاموس، الامتحان، الإعدادات'},
- {r:'#/settings',s:'#tour-full',t:'الإعدادات',b:'اللغة والهدف اليومي والاستماع، ومنها تفعّل النسخة الكاملة'},
+ {r:'#/exam',s:'#tabs',t:'التنقل تحت',b:'أربع تابات ثابتة: الرئيسية، القاموس، الامتحان، الإعدادات'},
+ {r:'#/settings',s:'#tour-full',t:'الإعدادات',b:'اللغة والهدف اليومي والاستماع، ومنها تفعل النسخة الكاملة'},
 ];
 let TRN=null;
 /* the tour walks all ten steps: it navigates to the screen a step lives on and waits for
@@ -3540,7 +3540,7 @@ function tourPaint(el,st){
   tip.innerHTML=`<div class="st">خطوة ${TRN+1} من ${TOUR.length}</div>
     <b>${st.t}</b><p>${st.b}</p>
     <div class="row"><button class="btn amb" onclick="tourNext()">${TRN+1>=TOUR.length?'يلا نذاكر':'التالي'}</button>
-    <button class="btn out" onclick="tourEnd()">تخطّي</button></div>`;
+    <button class="btn out" onclick="tourEnd()">تخطي</button></div>`;
   if(el){
     const r=el.getBoundingClientRect();
     hole.style.cssText=`position:fixed;left:${Math.max(6,r.left-6)}px;top:${Math.max(6,r.top-6)}px;width:${Math.min(innerWidth-12,r.width+12)}px;height:${r.height+12}px;border-radius:16px;box-shadow:0 0 0 9999px rgba(16,24,40,.66);z-index:71;pointer-events:none;border:2px solid var(--amber)`;
@@ -3558,7 +3558,7 @@ function welcomeSheet(){
     <div class="wmid">
       <div class="logo" style="width:104px;height:104px;border-radius:26px;font-size:26px;box-shadow:0 12px 28px rgba(16,24,40,.24)">${markSVG('mkW')}</div>
       <h2 style="font-family:Inter;font-weight:700;letter-spacing:-.2px;direction:ltr;margin:14px 0 0">Patente IT</h2>
-      <p class="sub" style="margin-top:10px">التطبيق ده بيحضّرك لامتحان النظرية الإيطالي بالمصري: شرح كل فصل، قاموس، وامتحانات زي الوزارة. دقيقة واحدة وأنا أوريك كل حاجة.</p>
+      <p class="sub" style="margin-top:10px">التطبيق ده بيحضرك لامتحان النظرية الإيطالي بالمصري: شرح كل فصل، قاموس، وامتحانات زي الوزارة. دقيقة واحدة وأنا أوريك كل حاجة.</p>
     </div>
     <div class="wfoot"><button class="btn amb" onclick="tourStart()">ابدأ الجولة · دقيقة واحدة</button></div>
   </div>`,true);
@@ -3641,7 +3641,7 @@ window.paySheet=()=>{
   const lines=[
     PROD.chapters+' فصل مشروحين بالمصري، باب باب بشرحه وأمثلته',
     'فيديو ملخص لكل فصل',
-    PROD.statements.toLocaleString('en-US')+' عبارة رسمية بترجمة عربية، على قائمة الوزارة، محدّث سبتمبر 2026',
+    PROD.statements.toLocaleString('en-US')+' عبارة رسمية بترجمة عربية، على قائمة الوزارة، محدث سبتمبر 2026',
     'قاموس '+PROD.dict.toLocaleString('en-US')+' كلمة إيطالي بمصري، و'+PROD.traps+' كلمة فخ',
     PROD.cards+' بطاقة إشارات، إشارة ورا إشارة',
     'محاكاة امتحان: 30 عبارة في 20 دقيقة، 3 أخطاء كحد أقصى',
@@ -3654,13 +3654,13 @@ window.paySheet=()=>{
    +'<div class="ps-head"><div class="ps-logo">'+markSVG('mkPay')+'</div>'
    +'<h1>افتح الرخصة الإيطالية<br>كاملة</h1><div class="ps-prod">Patente B</div></div>'
    +'<div class="ps-list">'+lines.map(t=>'<div class="ps-row">'+ck+'<span>'+t+'</span></div>').join('')+'</div>'
-   +'<div class="ps-bank">بنك وزارة النقل الرسمي — إصدار 2025، محدّث 2026</div>'
+   +'<div class="ps-bank">بنك وزارة النقل الرسمي — إصدار 2025، محدث 2026</div>'
    +'<div class="ps-price"><div class="ps-pinfo"><div class="ps-name">'+PAY.name+'</div><div class="ps-sub">'+PAY.sub+'</div></div>'
    +'<div class="ps-money"><div class="ps-now">'+PAY.now+'€</div>'
    +'<div class="ps-cut"><span class="ps-badge">-'+off+'%</span><span class="ps-was">'+PAY.was+'€</span></div></div></div>'
    +'<div class="ps-note">بتدفع مرة واحدة، والتحديثات الجاية ببلاش.</div>'
    +'<div class="ps-bar"><div class="ps-next" id="ps-next"></div>'
-   +'<button class="ps-cta" onclick="payGo()">اشترِ النسخة الكاملة — '+PAY.now+'€</button>'
+   +'<button class="ps-cta" onclick="payGo()">اشتر النسخة الكاملة — '+PAY.now+'€</button>'
    +'<div class="ps-trust">'+PAY_TRUST+'</div></div>';
   document.body.appendChild(el);
   document.documentElement.style.overflow='hidden';
@@ -3671,7 +3671,7 @@ window.payGo=()=>{
   if(url&&url.indexOf('PLACEHOLDER')<0){location.href=url;return}
   const n=document.getElementById('ps-next'); if(!n)return;
   n.style.display='block';
-  n.innerHTML='الدفع لسه بيتجهّز. أول ما يفتح، الكود بيوصلك على الإيميل وتفعّله هنا في ثانية. لو معاك كود شراء، فعّله دلوقتي.'
+  n.innerHTML='الدفع لسه بيتجهز. أول ما يفتح، الكود بيوصلك على الإيميل وتفعله هنا في ثانية. لو معاك كود شراء، فعله دلوقتي.'
    +'<button onclick="closePay();keySheet()">عندي كود شراء</button>';
   const sh=document.getElementById('paysheet');
   if(sh){sh.style.paddingBottom='calc(300px + env(safe-area-inset-bottom))';sh.scrollTo({top:sh.scrollHeight,behavior:'smooth'})}
@@ -3688,7 +3688,7 @@ function lockedRoute(h){
   return false;
 }
 window.buySheet=()=>{
-  if(isPaid()){sheet('<h2>النسخة الكاملة مفعّلة</h2><p class="sub">الجهاز ده مفتوح بالكامل.</p>');return}
+  if(isPaid()){sheet('<h2>النسخة الكاملة مفعلة</h2><p class="sub">الجهاز ده مفتوح بالكامل.</p>');return}
   paySheet();
 };
 window.keySheet=()=>{
@@ -3696,47 +3696,47 @@ window.keySheet=()=>{
     +'<p class="sub" style="font-size:15.5px;line-height:24px">الكود اللي وصلك على الإيميل بعد الدفع.</p>'
     +'<input type="text" id="pitkey" dir="ltr" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" style="margin-top:12px;font-family:Inter;letter-spacing:1px;text-transform:uppercase">'
     +'<div id="pitkeymsg" class="foot" style="margin-top:10px;min-height:22px;line-height:22px"></div>'
-    +'<button class="btn pri" id="pitkeygo" style="margin-top:6px" onclick="keyGo()">فعّل</button>'
-    +'<button class="btn out" style="margin-top:8px" onclick="closeSheet()">لاحقاً</button>');
+    +'<button class="btn pri" id="pitkeygo" style="margin-top:6px" onclick="keyGo()">فعل</button>'
+    +'<button class="btn out" style="margin-top:8px" onclick="closeSheet()">لاحقا</button>');
   setTimeout(function(){var el=document.getElementById('pitkey');if(el)el.focus()},120);
 };
 window.keyGo=()=>{
   const el=document.getElementById('pitkey'), msg=document.getElementById('pitkeymsg'), btn=document.getElementById('pitkeygo');
   const k=el?el.value:'';
   if(!k||k.replace(/[^A-Za-z0-9]/g,'').length<12){if(msg)msg.textContent='اكتب الكود كامل.';return}
-  if(btn){btn.disabled=true;btn.textContent='بنفعّل…'}
+  if(btn){btn.disabled=true;btn.textContent='بنفعل…'}
   if(msg)msg.textContent='';
   window.PIT_ENT_API.activate(k).then(function(){
     if(msg)msg.textContent='تم التفعيل. بنفتح النسخة الكاملة…';
     setTimeout(function(){location.reload()},700);
   }).catch(function(err){
     const c=(err&&(err.code||err.message))||'';
-    let t='مش قادرين نوصل للسيرفر دلوقتي. الكود بتاعك زي ما هو، جرّب تاني بعد شوية.';
+    let t='مش قادرين نوصل للسيرفر دلوقتي. الكود بتاعك زي ما هو، جرب تاني بعد شوية.';
     if(c==='invalid')t='الكود مش صح. راجع الإيميل اللي وصلك بعد الدفع.';
     else if(c==='disabled')t='الكود ده ملغي (استرجاع أو إيقاف).';
     else if(c==='limit'){
-      t='الكود ده اتفعّل على جهازين خلاص.';
+      t='الكود ده اتفعل على جهازين خلاص.';
       if(msg){
-        msg.innerHTML='<div id="pitkeymsgline">الكود ده اتفعّل على جهازين خلاص.</div>'
+        msg.innerHTML='<div id="pitkeymsgline">الكود ده اتفعل على جهازين خلاص.</div>'
           +'<button class="btn out" style="margin-top:8px;width:auto" id="pitkeyfree">افتح مكان على الجهاز ده</button>'
-          +'<div class="foot" style="margin-top:6px">ده هيفصل الكود عن الأجهزة التانية، وتقدر تفعّله عليها تاني بعدين.</div>';
+          +'<div class="foot" style="margin-top:6px">ده هيفصل الكود عن الأجهزة التانية، وتقدر تفعله عليها تاني بعدين.</div>';
         var fb=document.getElementById('pitkeyfree'), line=document.getElementById('pitkeymsgline');
         if(fb)fb.onclick=function(){fb.disabled=true;fb.textContent='بنفتح مكان…';
           window.PIT_ENT_API.release(k).then(function(){return window.PIT_ENT_API.activate(k)})
             .then(function(){if(line)line.textContent='تم. بنفتح النسخة الكاملة…';setTimeout(function(){location.reload()},700)})
-            .catch(function(){if(line)line.textContent='مش قادرين نوصل للسيرفر دلوقتي. الكود بتاعك زي ما هو، جرّب تاني بعد شوية.';if(fb){fb.disabled=false;fb.textContent='افتح مكان على الجهاز ده'}})};
+            .catch(function(){if(line)line.textContent='مش قادرين نوصل للسيرفر دلوقتي. الكود بتاعك زي ما هو، جرب تاني بعد شوية.';if(fb){fb.disabled=false;fb.textContent='افتح مكان على الجهاز ده'}})};
       }
       if(btn){btn.style.display='none'}
       return;
     }
     else if(c==='not-configured')t='الكود مش صح. راجع الإيميل اللي وصلك بعد الدفع.';
-    else if(c==='need-activation'||c==='wrong-device')t='حصلت مشكلة في ربط الكود بالجهاز. جرّب تاني.';
+    else if(c==='need-activation'||c==='wrong-device')t='حصلت مشكلة في ربط الكود بالجهاز. جرب تاني.';
     if(msg)msg.textContent=t;
-    if(btn){btn.disabled=false;btn.textContent='فعّل'}
+    if(btn){btn.disabled=false;btn.textContent='فعل'}
   });
 };
 window.restorePurchase=()=>{
-  if(isPaid()){sheet('<h2>النسخة الكاملة مفعّلة</h2><p class="sub">الجهاز ده مفتوح بالكامل.</p>');return}
+  if(isPaid()){sheet('<h2>النسخة الكاملة مفعلة</h2><p class="sub">الجهاز ده مفتوح بالكامل.</p>');return}
   keySheet();
 };
 
@@ -3747,7 +3747,7 @@ R.offer=()=>{
   const items=[
     ['book',PROD.chapters+' فصل بشرح مصري','كل باب من أبواب الوزارة، بالمصري'],
     ['list',PROD.statements.toLocaleString('en-US')+' عبارة رسمية','نفس عبارات الامتحان، وترجمة عربية جنب كل واحدة'],
-    ['translate','القاموس','إيطالي بمصري، وكلمات الفخ اللي توقّعك'],
+    ['translate','القاموس','إيطالي بمصري، وكلمات الفخ اللي توقعك'],
     ['book','الكتب الثلاثة PDF','كتاب العلامات · كتاب القواعد · كتاب الأسئلة'],
     ['refresh','تحديثات مجانية','أي إضافة بتوصلك من غير ما تدفع تاني']
   ];
@@ -3784,13 +3784,13 @@ R.hub=()=>{
   const nx=nextChapter(), nxs=chStat(nx.c.n), dd=daysTo(S.examDate);
   const fresh=!st.a&&!S.exams.length;
   const num=n=>Number(n).toLocaleString('en-US');
-  const dateBit=S.examDate?fmtDate(S.examDate)+(dd!=null&&dd>=0?' · فاضل '+dd+' يوم':''):'حدّد ميعاد امتحانك';
+  const dateBit=S.examDate?fmtDate(S.examDate)+(dd!=null&&dd>=0?' · فاضل '+dd+' يوم':''):'حدد ميعاد امتحانك';
   $('#app').innerHTML=`
   <div class="card">
     <div style="display:flex;align-items:center;gap:12px">
       ${fresh?`<span class="ic" style="width:52px;height:52px;border-radius:16px;background:var(--pri);color:#fff;display:grid;place-items:center;flex:none">${ic('play')}</span>`:gauge(readiness())}
       <div style="flex:1;min-width:0">
-        <b style="font-size:16px;display:block">${fresh?'أول خطوة':'كمّل من حيث وقفت'}</b>
+        <b style="font-size:16px;display:block">${fresh?'أول خطوة':'كمل من حيث وقفت'}</b>
         <div class="sub" style="font-size:15.5px;margin-top:4px">${fresh?'الفصل الأول مفتوح بالكامل ومجاني. ابدأ بيه، والباقي بيمشي وراك خطوة بخطوة.':`${esc(nx.c.ar)} · عرفت ${nxs.c} من ${nxs.total}`}</div>
         ${fresh?'':`<div class="chips" style="margin-top:8px"><span class="chip ${cls}">${lbl}</span>
           <span class="chip">${st.a} من ${Q.length} سؤال</span>${ms.length?`<span class="chip red">${ms.length} غلط</span>`:''}</div>`}
@@ -3798,7 +3798,7 @@ R.hub=()=>{
     </div>
     <div class="prog" style="margin-top:14px"><i style="width:${fresh?0:nxs.pct}%"></i></div>
     <div class="grid2" style="margin-top:14px">
-      <a class="btn pri" style="font-size:15.5px;white-space:nowrap" href="#/ch/${nx.c.n}">${ic('play')}كمّل الفصل ${nx.c.n}</a>
+      <a class="btn pri" style="font-size:15.5px;white-space:nowrap" href="#/ch/${nx.c.n}">${ic('play')}كمل الفصل ${nx.c.n}</a>
       <a class="btn out" style="font-size:15.5px;white-space:nowrap" href="#/lesson/${nx.c.n}">${ic('book')}افتح الدرس</a>
     </div>
   </div>
@@ -3810,7 +3810,7 @@ R.hub=()=>{
       <span class="ch">${ic('chev')}</span></a>
     <a class="rw" href="#/train">
       <span class="ic s-train">${ic('play')}</span>
-      <span class="tx"><b>تمرّن</b><small>الدرس والتمرين والاختبار والبطاقات</small></span>
+      <span class="tx"><b>تمرن</b><small>الدرس والتمرين والاختبار والبطاقات</small></span>
       ${ms.length?`<span class="num" style="color:var(--red)">${ms.length} غلط</span>`:''}</a>
     <a class="rw" href="#/vocab">
       <span class="ic s-vocab">${ic('translate')}</span>
@@ -3828,7 +3828,7 @@ R.hub=()=>{
   <div class="card" style="margin-top:12px">
     <a class="rw" href="#/settings" style="border-bottom:0;padding:2px 0">
       <span class="ic s-exam">${ic('calendar')}</span>
-      <span class="tx"><b>جهّز للامتحان</b><small>${dateBit}</small></span>
+      <span class="tx"><b>جهز للامتحان</b><small>${dateBit}</small></span>
       <span class="ch">${ic('chev')}</span></a>
     <a class="btn amb" style="margin-top:12px" href="#/exam">${ic('shield')}ابدأ محاكاة الامتحان</a>
   </div>
@@ -3837,9 +3837,9 @@ R.hub=()=>{
   $('#stick').innerHTML='';
 };
 
-/* ---------- تمرّن: everything that trains, one screen ---------- */
+/* ---------- تمرن: everything that trains, one screen ---------- */
 R.train=()=>{
-  TITLE='تمرّن'; bar('تمرّن','الدرس والتمرين والاختبار والبطاقات');
+  TITLE='تمرن'; bar('تمرن','الدرس والتمرين والاختبار والبطاقات');
   const st=allStat(), ms=mistakeList(null), hard=hardList(), nx=nextChapter();
   const num=n=>Number(n).toLocaleString('en-US');
   $('#app').innerHTML=`
@@ -3861,7 +3861,7 @@ R.train=()=>{
       <span class="tx"><b>الأسئلة الصعبة</b><small>غلطت فيها مرتين أو أكتر</small></span>
       <span class="num">${num(hard.length)}</span></a>
     <a class="rw" href="#/p/today"><span class="ic s-study">${ic('zap')}</span>
-      <span class="tx"><b>هدف النهارده</b><small>العدد بيتغيّر من الإعدادات</small></span>
+      <span class="tx"><b>هدف النهارده</b><small>العدد بيتغير من الإعدادات</small></span>
       <span class="num">${S.goal||40} سؤال</span></a>
   </div>
   <div class="foot">أجبت ${num(st.a)} من ${num(Q.length)} سؤال لحد دلوقتي</div>`;
@@ -3991,15 +3991,15 @@ function bootApp(){
     .catch(err=>{
       if(!app)return;
       app.innerHTML='<div class="card" style="text-align:center;padding:26px 18px"><h2>التطبيق مش قادر يفتح</h2>'
-        +'<p class="sub" style="margin-top:8px;font-size:15.5px;line-height:26px">الملف الأساسي مش وصل. جرّب تاني، ولو المشكلة فضلت اتأكد إنك متصل بالنت.</p>'
-        +'<button class="btn pri" style="margin-top:14px" onclick="location.reload()">جرّب تاني</button></div>';
+        +'<p class="sub" style="margin-top:8px;font-size:15.5px;line-height:26px">الملف الأساسي مش وصل. جرب تاني، ولو المشكلة فضلت اتأكد إنك متصل بالنت.</p>'
+        +'<button class="btn pri" style="margin-top:14px" onclick="location.reload()">جرب تاني</button></div>';
     });
   const loadFree=()=>fetch('./free.json?v='+APP_VER).then(r=>{if(!r.ok)throw new Error('free '+r.status);return r.json()});
   const useD=D=>{ if(D&&D.pics){ IMGS=D.pics||[]; IDX=D.idx||[]; delete D.pics; delete D.idx; } hydrate(D); bootApp(); };
   const fail=()=>{ if(!app)return;
       app.innerHTML='<div class="card" style="text-align:center;padding:26px 18px"><h2>التطبيق مش قادر يفتح</h2>'
-        +'<p class="sub" style="margin-top:8px;font-size:15.5px;line-height:26px">الملف الأساسي مش وصل. جرّب تاني، ولو المشكلة فضلت اتأكد إنك متصل بالنت.</p>'
-        +'<button class="btn pri" style="margin-top:14px" onclick="location.reload()">جرّب تاني</button></div>';
+        +'<p class="sub" style="margin-top:8px;font-size:15.5px;line-height:26px">الملف الأساسي مش وصل. جرب تاني، ولو المشكلة فضلت اتأكد إنك متصل بالنت.</p>'
+        +'<button class="btn pri" style="margin-top:14px" onclick="location.reload()">جرب تاني</button></div>';
   };
   let lic;
   try{ lic=window.PIT_ENT_API.init(); }catch(e){ lic=Promise.reject(e); }
@@ -4018,14 +4018,14 @@ function bootApp(){
    sw.getRegistration().then(function(r){
      if(!r)return;
      r.update().catch(function(){});
-     if(r.waiting){ note('فيه تحديث — بنحدّث التطبيق دلوقتي'); try{r.waiting.postMessage({type:'SKIP_WAITING'})}catch(e){} }
+     if(r.waiting){ note('فيه تحديث — بنحدث التطبيق دلوقتي'); try{r.waiting.postMessage({type:'SKIP_WAITING'})}catch(e){} }
    }).catch(function(){});
  }
  sw.addEventListener('controllerchange',function(){
    var last=+(sessionStorage.getItem(KEY)||0);
    if(Date.now()-last<15000)return;
    sessionStorage.setItem(KEY,String(Date.now()));
-   note('اتحدّث التطبيق — بنعيد التحميل');
+   note('اتحدث التطبيق — بنعيد التحميل');
    setTimeout(function(){location.reload()},700);
  });
  addEventListener('load',function(){ sw.register('sw.js').then(check).catch(function(){}); setTimeout(check,1200); });
