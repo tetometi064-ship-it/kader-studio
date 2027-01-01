@@ -1437,7 +1437,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v162';
+const APP_VER='pb-v163';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -1607,6 +1607,31 @@ function wordFormIndex(){
    where it appears most; an elided token (un'isola) also counts for its parts (isola) */
 function wordChapterMap(){
   if(_WCH)return _WCH;
+  /* the map ships in free.json's meta, built from a full scan of the bank. A free device
+     holds one chapter of statements, so its own scan would file every other chapter's
+     words under chapter 0 - «عامة» - and hand the whole dictionary out for nothing.
+     The map is used only when it carries a resolved primary chapter for each word;
+     without one (an older file, or one that only lists where a word appears) the scan
+     below is the fallback. */
+  const wc=DATA&&DATA.meta&&DATA.meta.wordChapters;
+  if(wc){
+    const primary=e=>{
+      if(e==null)return 0;
+      if(typeof e==='number')return e|0;
+      if(typeof e==='string'){const n=parseInt(e,10);return isNaN(n)?0:n}
+      if(typeof e==='object'){const v=(e.p!==undefined?e.p:(e.primary!==undefined?e.primary:(e.ch!==undefined?e.ch:e.pi)));const n=+v;return isNaN(n)?0:n}
+      return 0;
+    };
+    const out={}; let any=false;
+    if(Array.isArray(wc)){
+      for(let i=0;i<wc.length&&i<DICT.length;i++){const c=primary(wc[i]);if(c>0&&c<=CH.length){out[i]=c;any=true}}
+    }else if(typeof wc==='string'&&wc.length===DICT.length){
+      for(let i=0;i<wc.length;i++){const c=wc.charCodeAt(i)-65;if(c>0&&c<=CH.length){out[i]=c;any=true}}
+    }else if(typeof wc==='object'){
+      for(const k in wc){const i=+k;if(!(i>=0&&i<DICT.length))continue;const c=primary(wc[k]);if(c>0&&c<=CH.length){out[i]=c;any=true}}
+    }
+    if(any)return _WCH=out;
+  }
   const f2i=wordFormIndex(), per={};
   const re=/[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u00ff']+/g;
   for(let i=0;i<Q.length;i++){
@@ -1961,13 +1986,13 @@ R.home=()=>{
   const dd=daysTo(S.examDate), chName=esc(nx.c.short||nx.c.ar), num=n=>n.toLocaleString('en-US');
   $('#app').innerHTML=`
   <div class="hAhero">
-    <div class="hAlabel"><span>${paid?'كمل من حيث وقفت':'ابدأ من هنا'}</span>
+    <div class="hAlabel"><span>${st.a?'كمل من حيث وقفت':'ابدأ من هنا'}</span>
       <span class="hAchip">${paid?'الفصل '+nx.c.n:'مجاني'}</span></div>
     <div class="hAtitle">${chName}</div>
     <div class="hAsub">${paid?'الدرس بالمصري':'الفصل '+nx.c.n+' · مفتوح بالكامل'}</div>
     <div class="hAtrack"><i style="width:${nxs.pct}%"></i></div>
     <div class="hAmeta"><span>${nxs.a} من ${nxs.total} سؤال</span><span class="hApc">${nxs.pct}%</span></div>
-    <a class="hActa" href="#/ch/${nx.c.n}"><span class="hActaIc">${ic('play','fillico')}</span>${paid?'كمل الدرس':'ابدأ الفصل الأول'}</a>
+    <a class="hActa" href="#/ch/${nx.c.n}"><span class="hActaIc">${ic('play','fillico')}</span>${st.a?'كمل الدرس':'ابدأ الفصل الأول'}</a>
   </div>
 
   <div class="hAgrp">
@@ -3069,13 +3094,13 @@ R.gloss=(n)=>{
   const line=kind==='trap'?PROD.traps+' كلمة بتقلب جواب العبارة لو اتلغبطت — كام عبارة فيها وكام واحدة جوابها خاطئ.'
     :(all?(paid?PROD.dict.toLocaleString('en')+' كلمة إيطالية بمعناها بالمصري، موزعة على '+PROD.chapters+' باب.'
               :DICT.length.toLocaleString('en')+' كلمة من الباب الأول مجانية، وباقي القاموس بيتفتح مع النسخة الكاملة.')
-      :(ch===0?'كلمات مش مستخدمة في الـ'+PROD.statements.toLocaleString('en-US')+' عبارة الرسمية — في القاموس بس.'
+      :(ch===0?'كلمات في القاموس بس — مفيش عبارة في بنك الوزارة بتستخدمها.'
               :esc((CHM[ch]||{}).ar||'')+' · '+total+' كلمة.'));
   TITLE='القاموس';
   if(!paid&&!DICT.length){$('#app').innerHTML=`<div class="card" style="padding:16px"><b style="font-size:17px">القاموس</b>
     <div class="sub" style="margin-top:6px;line-height:26px">قاموس الكلمات الكامل بيتفتح مع النسخة الكاملة: ${PROD.dict.toLocaleString('en')} كلمة إيطالية بمعناها بالمصري، موزعة على ${PROD.chapters} باب.</div>
     <a class="btn amb" style="margin-top:12px" href="#/full">شوف النسخة الكاملة</a></div>`; $('#stick').innerHTML=''; return; }
-  bar('قاموس الكلمات',kind==='trap'?(PROD.traps+' كلمة فخ'):(all?((paid?PROD.dict:DICT.length).toLocaleString('en')+' كلمة'):('الباب '+ch+' · '+total+' كلمة')));
+  bar('قاموس الكلمات',kind==='trap'?(PROD.traps+' كلمة فخ'):(all?((paid?PROD.dict:DICT.length).toLocaleString('en')+' كلمة'):(ch===0?('كلمات عامة · '+total+' كلمة'):('الباب '+ch+' · '+total+' كلمة'))));
   $('#app').innerHTML=`
   <div class="card" style="padding:16px"><b style="font-size:17px">${head}</b>
     <div class="sub" style="margin-top:4px">${line} الرقم تحت كل كلمة هو كام مرة جت في بنك الوزارة.</div></div>
@@ -3096,7 +3121,7 @@ R.gloss=(n)=>{
   </div>
   <div class="rows" style="margin-top:10px"><div class="wlist" id="gl"></div></div>
   ${paid?'':`<div class="card" style="margin-top:14px;border:1px solid var(--amber)">
-    <div style="display:flex;align-items:center;gap:10px">${ic('trophy')}<b style="font-size:16px">${(PROD.dict-total-chapterWords(0)).toLocaleString('en-US')} كلمة في ${PROD.chapters-1} باب تاني</b></div>
+    <div style="display:flex;align-items:center;gap:10px">${ic('trophy')}<b style="font-size:16px">${(PROD.dict-chapterWords(FREE_CH)-chapterWords(0)).toLocaleString('en-US')} كلمة في ${PROD.chapters-1} باب تاني</b></div>
     <div class="sub" style="font-size:15.5px;line-height:26px;margin-top:8px">الباب الأول مجاني بالكامل، وكلمات كل باب بتفتح مع الباب بتاعها في النسخة الكاملة.</div>
     <a class="btn amb" style="margin-top:12px" href="#/full">${PRICE?'شوف النسخة الكاملة · '+PRICE+' يورو':'شوف النسخة الكاملة'}</a></div>`}`;
   glRender();
