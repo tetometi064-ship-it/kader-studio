@@ -3772,13 +3772,13 @@ window.keyGo=()=>{
       t='الكود ده اتفعل على جهازين خلاص.';
       if(msg){
         msg.innerHTML='<div id="pitkeymsgline">الكود ده اتفعل على جهازين خلاص.</div>'
-          +'<button class="btn out" style="margin-top:8px;width:auto" id="pitkeyfree">افتح مكان على الجهاز ده</button>'
-          +'<div class="foot" style="margin-top:6px">ده هيفصل الكود عن الأجهزة التانية، وتقدر تفعله عليها تاني بعدين.</div>';
+          +'<button class="btn out" style="margin-top:8px;width:auto" id="pitkeyfree">افصل الكود من الأجهزة التانية وفعّله هنا</button>'
+          +'<div class="foot" style="margin-top:6px">هيفصل الكود من كل الأجهزة. الجهاز ده هيتفعل، والجهاز التاني لازم تفعله تاني بالكود، وفاضل مكان واحد.</div>';
         var fb=document.getElementById('pitkeyfree'), line=document.getElementById('pitkeymsgline');
         if(fb)fb.onclick=function(){fb.disabled=true;fb.textContent='بنفتح مكان…';
           window.PIT_ENT_API.release(k).then(function(){return window.PIT_ENT_API.activate(k)})
             .then(function(){if(line)line.textContent='تم. بنفتح النسخة الكاملة…';setTimeout(function(){location.reload()},700)})
-            .catch(function(){if(line)line.textContent='مش قادرين نوصل للسيرفر دلوقتي. الكود بتاعك زي ما هو، جرب تاني بعد شوية.';if(fb){fb.disabled=false;fb.textContent='افتح مكان على الجهاز ده'}})};
+            .catch(function(){if(line)line.textContent='مش قادرين نوصل للسيرفر دلوقتي. الكود بتاعك زي ما هو، جرب تاني بعد شوية.';if(fb){fb.disabled=false;fb.textContent='افصل الكود من الأجهزة التانية وفعّله هنا'}})};
       }
       if(btn){btn.style.display='none'}
       return;
