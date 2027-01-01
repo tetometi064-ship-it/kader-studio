@@ -1441,7 +1441,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v157';
+const APP_VER='pb-v159';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3080,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -3586,6 +3586,7 @@ function tourPaint(el,st){
     tip.style.top='38%';
   }
 }
+function isInstalled(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||window.PIT_NATIVE===true||/\bwv\b/.test(navigator.userAgent)}catch(e){return false}}
 function welcomeSheet(){
   sheet(`<div class="welcome">
     <div class="whead"><button class="icobtn" onclick="skipTour()" aria-label="قفل">${ic('x')}</button></div>
@@ -3594,6 +3595,7 @@ function welcomeSheet(){
       <h2 style="font-family:Inter;font-weight:700;letter-spacing:-.2px;direction:ltr;margin:14px 0 0">Patente IT</h2>
       <p class="sub" style="margin-top:10px">التطبيق ده بيحضرك لامتحان النظرية الإيطالي بالمصري: شرح كل فصل، قاموس، وامتحانات زي الوزارة. دقيقة واحدة وأنا أوريك كل حاجة.</p>
     </div>
+    ${isInstalled()?'':`<div class="sub" style="margin-top:14px;line-height:24px;text-align:start"><b>أضفه للشاشة الرئيسية الأول</b><br>أندرويد: من فوق على اليمين (⋮) → «تثبيت التطبيق»<br>آيفون: زرار المشاركة → «إضافة إلى الشاشة الرئيسية»</div>`}
     <div class="wfoot"><button class="btn amb" onclick="tourStart()">ابدأ الجولة · دقيقة واحدة</button>
       <button class="btn out" style="margin-top:8px" onclick="skipTour()">مش دلوقتي</button></div>
   </div>`,true,true);
