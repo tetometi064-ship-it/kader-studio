@@ -1293,9 +1293,15 @@ window.PIT_ENT_CFG={"api":"https://patente-licence.patente-1lles.workers.dev","p
     /* a device without a full licence gets the public chapter-1 file: no keys, no network
        round trip to the licence service, so the free chapter opens offline. */
     if (tier !== 'full') {
-      return fetch('./free.json?v=' + encodeURIComponent(buildTag()), { cache: 'default' }).then(function (r) {
+      var fUrl = './free.json?v=' + encodeURIComponent(buildTag());
+      return fetch(fUrl, { cache: 'default' }).then(function (r) {
         if (!r.ok) throw new Error('free ' + r.status);
-        return r.json();
+        return r.text().then(function (t) {
+          /* the worker needs these bytes to serve the app offline, and it must not download
+             them a second time to get them: it gets the copy this page already paid for */
+          if (window.PIT_CACHE_DATA) { try { window.PIT_CACHE_DATA(fUrl, t); } catch (e) {} }
+          return JSON.parse(t);
+        });
       }).then(function (core) {
         var imgs = { map: core.pics, idx: core.idx };
         delete core.pics;
@@ -1382,24 +1388,51 @@ const bdiLat=s=>String(s==null?'':s)
 let Q=[], CH=[], CHM={}, BY={}, QI={}, DICT=[], TRD=[], IMGS=[], IDX=[], AU={}, REP={}, GLS=[];
 let _imgP=null;
 const IMG_PH=i=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" data-i="'+i+'"></svg>');
+/* a figure that will not load keeps a quiet frame: a broken-image icon in the middle of a
+   statement reads as a broken app, and the statement still has to be answerable without it */
+const IMG_MISS='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" viewBox="0 0 160 120"><rect width="160" height="120" fill="#fff"/><g fill="none" stroke="#9AA3AD" stroke-width="3" stroke-linejoin="round"><rect x="47" y="39" width="66" height="44" rx="6"/><path d="M47 73l15-13 12 10 10-8 14 11"/><circle cx="76" cy="53" r="4.5"/></g></svg>');
 const IMG=i=>{const v=IMGS[IDX.length?IDX[i]:i];if(!v)return IMG_PH(i);return v.indexOf('data:')===0?v:('data:image/jpeg;base64,'+v)};
 const isPH=im=>String(im.getAttribute('src')||'').indexOf('data:image/svg+xml')===0;
+const phId=im=>{const m=/data-i="?(\d+)"?/.exec(decodeURIComponent(im.getAttribute('src')||''));return m?+m[1]:-1};
+/* the free payload no longer carries the figures: they ship as img/<position>.webp and are
+   fetched only when one comes near the screen. A sealed paid bundle still brings its own
+   base64 map, and then IMGS is non-empty and that map is used exactly as before. */
+const FIG_DIR='./img/';
+const figPos=i=>{const p=IDX.length?IDX[i]:i;return (p===undefined||p===null||p<0)?-1:+p};
 window.PIT_SET_IMAGES=function(urls,idx){ IMGS=urls||[]; IDX=idx||[]; };
 function loadImages(){
   if(IMGS&&IMGS.length)return Promise.resolve(IMGS);
   if(_imgP)return _imgP;
-  /* the figures arrive inside free.json and the sealed bundles; ./images.json has never
-     existed, so asking for it cost four 404s on every load. Nothing to fetch. */
+  /* the figures arrive as separate files or inside the sealed bundles; ./images.json has
+     never existed, so asking for it cost four 404s on every load. Nothing to fetch. */
   _imgP=Promise.resolve(IMGS||[]);
   return _imgP;
 }
-let _imgWatch=null;
+let _imgWatch=null,_figIO=null,_figSeen=null;
+function figFill(im){
+  if(!im||!isPH(im))return;
+  const p=figPos(phId(im));
+  if(p<0){im.src=IMG_MISS;return}
+  im.onerror=function(){im.onerror=null;im.src=IMG_MISS;im.setAttribute('data-miss','1')};
+  im.src=FIG_DIR+p+'.webp';
+}
+function figWatch(nodes){
+  if(!nodes.length)return;
+  if(!('IntersectionObserver' in window)){nodes.forEach(figFill);return}
+  if(!_figIO){
+    _figIO=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){_figIO.unobserve(e.target);figFill(e.target)} });
+    },{rootMargin:'400px 0px'});
+    _figSeen=new WeakSet();
+  }
+  nodes.forEach(function(im){ if(_figSeen.has(im))return; _figSeen.add(im); _figIO.observe(im) });
+}
 function pumpImages(){
   const nodes=$$('img').filter(isPH);
   if(!nodes.length){if(_imgWatch){clearInterval(_imgWatch);_imgWatch=null}return}
-  if(!IMGS.length){loadImages();startImgWatch();return}
-  nodes.forEach(im=>{const m=/data-i="?(\d+)"?/.exec(decodeURIComponent(im.getAttribute('src')||''));if(!m)return;
-    const v=IMGS[IDX.length?IDX[+m[1]]:+m[1]]; if(v)im.src=v.indexOf('data:')===0?v:('data:image/jpeg;base64,'+v);});
+  if(!IMGS.length){figWatch(nodes);return}
+  nodes.forEach(im=>{const i=phId(im);if(i<0)return;
+    const v=IMGS[IDX.length?IDX[i]:i]; if(v)im.src=v.indexOf('data:')===0?v:('data:image/jpeg;base64,'+v);});
   if(!$$('img').filter(isPH).length&&_imgWatch){clearInterval(_imgWatch);_imgWatch=null}
 }
 function startImgWatch(){
@@ -1448,7 +1481,7 @@ function recordAns(n,v){
   bumpToday(); save();
 }
 /* ---------- speech ---------- */
-const APP_VER='pb-v179';
+const APP_VER='pb-v180';
 /* fixed product numbers: the sales copy must not shrink to whatever this device has loaded */
 const PROD={chapters:25,statements:7020,dict:3105,traps:18,cards:635,papers:100};
 window.APP_VER=APP_VER;
@@ -1846,6 +1879,7 @@ function sheet(html,full,noX){
   $('#sh').classList.toggle('full',!!full);
   $('#bd').classList.add('on'); $('#sh').classList.add('on');
   try{syncAudio()}catch(e){}   /* a button that cannot play shows as disabled the moment the sheet opens */
+  try{pumpSoon()}catch(e){}    /* figures inside a sheet load like any other: when they are near */
 }
 function closeSheet(){$('#bd').classList.remove('on');$('#sh').classList.remove('on');try{stopSay()}catch(e){}}
 window.summarySoon=()=>{sheet('<h2>ملخص الفصل</h2><p class="sub" style="font-size:15.5px;line-height:26px">بيتصور دلوقتي. أول ما يخلص، الفيديو بيظهر هنا.</p><button class="btn out" style="margin-top:14px" onclick="closeSheet()">تمام</button>')};
@@ -2604,6 +2638,7 @@ function zoomFig(n){
   document.body.appendChild(o);
   ZV={s:1,x:0,y:0}; ZP.clear(); Z0=null; ZUP=0;
   zBind();
+  try{pumpSoon()}catch(e){}
 }
 function zDist(){const a=[...ZP.values()];if(a.length<2)return 0;return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}
 function zMid(){const a=[...ZP.values()];if(!a.length)return{x:0,y:0};if(a.length<2)return{x:a[0].x,y:a[0].y};return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}}
@@ -4174,6 +4209,18 @@ function bootApp(){
     },700);
   }
 }
+/* hand a payload the page already downloaded to the worker, so the worker never fetches it
+   again. Called with the exact url and text that were fetched. */
+window.PIT_CACHE_DATA=function(url,text){
+  try{
+    if(!('serviceWorker' in navigator)||!text)return;
+    var abs=new URL(url,location.href).href;
+    navigator.serviceWorker.ready.then(function(reg){
+      var w=(reg&&reg.active)||navigator.serviceWorker.controller;
+      if(w)w.postMessage({type:'CACHE_DATA',url:abs,body:text});
+    }).catch(function(){});
+  }catch(e){}
+};
 (function start(){
   const app=document.getElementById('app');
   if(app)app.innerHTML='<div class="splash"><div class="sl-logo">P</div><div class="sl-bar"><i></i></div><div class="sl-t">Patente IT</div><div class="sub" style="font-size:14.5px;margin-top:2px">بنفتح التطبيق…</div></div>';
@@ -4185,8 +4232,11 @@ function bootApp(){
         +'<p class="sub" style="margin-top:8px;font-size:15.5px;line-height:26px">الملف الأساسي مش وصل. جرب تاني، ولو المشكلة فضلت اتأكد إنك متصل بالنت.</p>'
         +'<button class="btn pri" style="margin-top:14px" onclick="location.reload()">جرب تاني</button></div>';
     });
-  const loadFree=()=>fetch('./free.json?v='+APP_VER).then(r=>{if(!r.ok)throw new Error('free '+r.status);return r.json()});
-  const useD=D=>{ if(D&&D.pics){ IMGS=D.pics||[]; IDX=D.idx||[]; delete D.pics; delete D.idx; } hydrate(D); bootApp(); };
+  const loadFree=()=>{const u='./free.json?v='+APP_VER;
+    return fetch(u).then(r=>{if(!r.ok)throw new Error('free '+r.status);
+      return r.text().then(t=>{ if(window.PIT_CACHE_DATA){try{window.PIT_CACHE_DATA(u,t)}catch(e){}} return JSON.parse(t) });
+    });};
+  const useD=D=>{ if(D){ if(D.idx)IDX=D.idx; if(D.pics)IMGS=D.pics||[]; delete D.pics; delete D.idx; } hydrate(D); bootApp(); };
   const fail=()=>{ if(!app)return;
       app.innerHTML='<div class="card" style="text-align:center;padding:26px 18px"><h2>التطبيق مش قادر يفتح</h2>'
         +'<p class="sub" style="margin-top:8px;font-size:15.5px;line-height:26px">الملف الأساسي مش وصل. جرب تاني، ولو المشكلة فضلت اتأكد إنك متصل بالنت.</p>'
@@ -4227,20 +4277,39 @@ function bootApp(){
 (function(){
  if(!('serviceWorker' in navigator))return;
  var sw=navigator.serviceWorker, KEY='pit-sw-reload';
+ /* was this page already under a worker when it loaded? On a first visit it was not: the
+   worker that takes over is the one this page just installed, running the same build, so
+   there is nothing to restart and restarting threw away the first paint for 1-2 seconds. */
+ var hadCtl=!!sw.controller;
  function note(txt){try{var t=document.getElementById('swNote')||document.createElement('div');t.id='swNote';t.textContent=txt;t.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#111;color:#fff;font:14px/1.5 system-ui;padding:10px 14px;text-align:center;direction:rtl';if(!t.parentNode)document.body.appendChild(t)}catch(e){}}
+ function chip(){
+   try{
+     if(document.getElementById('swChip'))return;
+     var b=document.createElement('button');
+     b.id='swChip'; b.type='button';
+     b.textContent='نسخة جديدة جاهزة — دوس تحديث';
+     b.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 78px);z-index:99998;margin:0 auto;max-width:420px;display:block;height:44px;border-radius:14px;border:1px solid #26324A;background:#111A28;color:#E7ECF5;font:600 15px/1 system-ui;direction:rtl';
+     b.onclick=function(){ b.disabled=true; b.textContent='بنحدث…'; setTimeout(function(){location.reload()},60) };
+     document.body.appendChild(b);
+   }catch(e){}
+ }
  function check(){
    sw.getRegistration().then(function(r){
      if(!r)return;
      r.update().catch(function(){});
-     if(r.waiting){ note('فيه تحديث — بنحدث التطبيق دلوقتي'); try{r.waiting.postMessage({type:'SKIP_WAITING'})}catch(e){} }
+     if(r.waiting){ try{r.waiting.postMessage({type:'SKIP_WAITING'})}catch(e){} }
    }).catch(function(){});
  }
  sw.addEventListener('controllerchange',function(){
    var last=+(sessionStorage.getItem(KEY)||0);
    if(Date.now()-last<15000)return;
    sessionStorage.setItem(KEY,String(Date.now()));
-   note('اتحدث التطبيق — بنعيد التحميل');
-   setTimeout(function(){location.reload()},700);
+   if(!hadCtl){ hadCtl=true; return }
+   /* a new build took over a page that was already running the old one. Reloading is what
+      makes the new build show, but it blanks the screen while it parses, so it only happens
+      where nobody can see it: hidden tab now, or the next time the app is opened. */
+   if(document.visibilityState==='hidden'){ location.reload(); return }
+   chip();
  });
  addEventListener('load',function(){ sw.register('sw.js').then(check).catch(function(){}); setTimeout(check,1200); });
  addEventListener('focus',check);
