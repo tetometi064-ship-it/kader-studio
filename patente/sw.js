@@ -1,5 +1,5 @@
-const V='pb-v180';
-const C='pb-v180';
+const V='pb-v181';
+const C='pb-v181';
 /* './' and './index.html' are one file. Only './' is listed: install stores the same response
    under both keys, which is one download instead of two on every cold load. */
 const CORE=['./','./manifest.webmanifest','./icon.png','./icon-192.png','./font.woff2','./offline.html'];
